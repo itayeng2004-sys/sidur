@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="סידור עבודה">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d4a8f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>סידור עבודה</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* One idea per screen. The next shift is a pass in the logo's blue; everything else is white on a calm ground.
+   Sun, sunset and moon mark the three shifts everywhere. Sizes in rem, so the text-size choice scales everything. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f9,#0e1016);--card:light-dark(#fff,#191c25);--ink:light-dark(#141828,#f3f4fa);--mute:light-dark(#585e72,#b4b9ca);--line:light-dark(#e8eaf2,#2b2f3d);--edge:light-dark(#8b91a6,#7c839a);--act:light-dark(#1d4a8f,#a3c5f7);--onact:light-dark(#fff,#0a1a33);--soft:light-dark(#e6eef9,#223049);--pass:light-dark(#1d4a8f,#214a86);--bad:light-dark(#b4271a,#ffa196);--badbg:light-dark(#fdedea,#3d201d);--ok:light-dark(#0f7a4d,#6fdba6);--sh:light-dark(0 1px 2px #1a24500d,0 10px 28px #1a24500f);font-size:106.25%}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-z="1"]{font-size:120%}:root[data-z="2"]{font-size:136%}
+@media(prefers-contrast:more){:root{--mute:var(--ink);--line:var(--edge)}}
+.m{--c:light-dark(#fff0c7,#453712);--i:light-dark(#8a5600,#ffd97a)}.a{--c:light-dark(#ffe2d5,#4d2a1b);--i:light-dark(#b23c12,#ffb494)}.n{--c:light-dark(#e4e1fa,#302b5c);--i:light-dark(#4535ab,#c5bfff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Rubik,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;background:none;padding:0;transition:transform .12s,background .15s,opacity .15s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px;border-radius:12px}
+h1,h2,h3,p{margin:0}h1{font-size:1.65rem;line-height:1.15;font-weight:600}h2{font-size:1.12rem;line-height:1.3;font-weight:600}
+b{font-weight:600}.mute{color:var(--mute)}.bad{color:var(--bad)}
+bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
+svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.go,.alt{font-weight:600;width:100%;min-height:54px;border-radius:16px;padding:10px 18px;font-size:1.05rem}
+.go{background:var(--act);color:var(--onact)}.alt{background:var(--soft);color:var(--act)}
+.go:disabled{background:var(--line);color:var(--mute);cursor:default;transform:none}
+a.go,a.alt{display:grid;place-items:center;text-align:center;text-decoration:none}[hidden]{display:none!important}
+#login{min-height:100%;display:grid;place-items:center;padding:20px 16px}#lf{width:100%;max-width:420px;display:grid;gap:12px;padding:26px 22px}#lx{display:grid;gap:14px}#lx .sm{justify-self:start;min-height:44px}#lt .li{min-height:52px;padding:8px 0}
+.sm{background:var(--soft);color:var(--act);border-radius:14px;padding:8px 18px;font-weight:600;flex:none}.sm.dark{background:var(--act);color:var(--onact)}.sm:disabled{background:var(--line);color:var(--mute);cursor:default;transform:none}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stack{display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+header{padding:14px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{flex:1}header h1{font-size:min(1.65rem,7.6vw)}header p{color:var(--mute);font-size:min(.95rem,4.6vw);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+#logo{width:66px;height:52px;padding:4px;border-radius:14px;background:#fff;object-fit:contain;flex:none;box-shadow:var(--sh)}
+#sync,#dm{font-size:.82em;font-weight:500;color:var(--act);background:var(--soft);border-radius:8px;padding:2px 7px;white-space:nowrap}
+#who{width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--sh);color:var(--act);font-weight:600;font-size:1.15rem;flex:none;display:grid;place-items:center}
+main{flex:1;padding:0 16px 24px;display:grid;align-content:start;gap:14px}
+main.in{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+main>h2{padding:10px 4px 0}
+.pass{display:grid;gap:0;width:100%;text-align:start;background:var(--pass);color:#fff;border-radius:28px;padding:22px;position:relative;overflow:hidden;box-shadow:0 14px 34px light-dark(#1d4a8f40,#0000)}
+.pass .chip{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.pass .row{flex-wrap:wrap}.pass .cnt{white-space:nowrap;background:#ffffff26;border-radius:20px;padding:5px 13px;font-size:.95rem;font-weight:500}
+.pass .d{font-size:1.2rem;margin-top:22px;font-weight:500}
+.pass .t{font-size:min(2.9rem,11.5vw);line-height:1.1;font-weight:600;letter-spacing:-1px;margin-bottom:18px}
+.pass .f{border-top:1px solid #ffffff3d;padding-top:14px;line-height:1.4}
+.pass .bar{height:7px;border-radius:4px;background:#ffffff38;margin:0 0 18px;overflow:hidden}.pass .bar i{display:block;height:100%;background:#fff;border-radius:4px}
+.ti{width:2.75rem;height:2.75rem;border-radius:14px;background:var(--c);color:var(--i);display:grid;place-items:center;flex:none}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.wk button,.wk>span{display:grid;justify-items:center;gap:7px;color:var(--mute);font-size:.95rem;min-height:0}
+.wk .ti{width:100%;max-width:2.7rem;height:2.7rem;border-radius:13px}.ti.none{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.wk .none{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.wk .old{opacity:.45}.wk .now{color:var(--act);font-weight:600}
+.list{padding:4px 18px}
+.li{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:start;min-height:68px}.li:first-child{border-top:0}
+button.li:active{transform:none;opacity:.6}
+.li>.f{flex:1}.li b{display:block;line-height:1.35}.li small,.sub{font-size:.95rem;color:var(--mute);line-height:1.4;display:block}.li small.bad,.sub.bad{color:var(--bad)}
+.chev{color:var(--edge)}.chev svg.i{width:1.15rem;height:1.15rem}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:light-dark(#e4e7f1,#232735);border-radius:16px;padding:4px}
+.seg button{min-height:44px;border-radius:13px;font-weight:500;color:var(--mute);line-height:1.15;padding:4px 6px}.seg button:active{transform:none}
+.seg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #0000001f}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{display:grid;justify-items:center;align-content:center;gap:1px;border-radius:16px;min-height:66px;color:var(--mute);font-size:.95rem;position:relative;padding-bottom:9px}
+.days b{font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.days [aria-pressed=true]{background:var(--act);color:var(--onact)}.days [aria-pressed=true] b{color:inherit}
+.days [data-today] b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.days i{position:absolute;bottom:7px;width:6px;height:6px;border-radius:50%}.days i.on{background:var(--act)}.days i.no{background:var(--bad)}.days [aria-pressed=true] i{background:currentColor}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.ppl>*{background:var(--bg);border-radius:14px;padding:9px 14px;text-align:start;font-weight:500;min-height:54px;line-height:1.25;display:grid;align-content:center}
+.ppl small{font-weight:400;font-size:.92rem;color:var(--mute);display:block}
+.ppl .me{background:var(--soft);color:var(--act);font-weight:600}.ppl .me small{color:inherit}
+.ppl .x{background:var(--badbg);color:var(--bad);font-weight:600}.ppl .x small{color:inherit}.ppl .via{background:none;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:400}.hole{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:8px 14px;border-radius:14px;background:var(--badbg);color:var(--bad);text-align:start;font-weight:500}.hole b{flex:none;text-decoration:underline;text-underline-offset:4px}
+details+.li{border-top:1px solid var(--line)!important}.free{opacity:.62}.li.free{min-height:52px;padding:8px 0}.past{opacity:.55}
+.ppl .add{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--act);text-align:center}
+select{font:inherit;font-weight:600;color:inherit;background:var(--bg);border:0;border-radius:14px;min-height:48px;padding:0 12px}
+.tb{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;padding:14px 12px 14px;align-items:center}
+.tb .h{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.95rem;font-weight:500;color:var(--mute);padding-bottom:4px}.tb .h svg.i{color:var(--i);width:1.6rem;height:1.6rem}
+.tb .d{text-align:start;padding:0 6px 0 10px;padding-inline:6px 10px;line-height:1.2;font-weight:600}.tb .d small{display:block;font-weight:400;color:var(--mute);font-size:.92rem}
+.c{border-radius:14px;min-height:48px;display:grid;place-items:center;background:var(--bg);color:var(--edge);font-weight:600;font-variant-numeric:tabular-nums}
+.c svg.i{stroke-width:2.6;width:1.4rem;height:1.4rem}.c.on{background:var(--c);color:var(--i)}
+.ro .c{min-height:40px;border-radius:12px}.c.low{background:var(--badbg);color:var(--bad)}
+textarea,input[type=text],input[type=password],input[type=search],input[type=number]{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:13px 16px;font-size:1rem;min-height:52px;resize:none;display:block}
+textarea:focus,input:focus{border-color:var(--act);outline:0}
+::placeholder{color:var(--mute);opacity:1}
+.steps{display:grid;gap:4px}.steps .li{min-height:58px;padding:9px 0;border:0}
+.num{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--mute)}
+.num.done{background:var(--ok);color:var(--card);box-shadow:none}.num.cur{background:var(--act);color:var(--onact);box-shadow:none}.num svg.i{width:1.2rem;height:1.2rem;stroke-width:2.8}
+.prog{height:9px;border-radius:5px;background:light-dark(#e1e5f1,#2b2f3d);overflow:hidden}.prog i{display:block;height:100%;background:var(--act);border-radius:5px;transition:width .3s}
+.sw{appearance:none;width:58px;height:34px;border-radius:17px;background:var(--edge);position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.sw:checked{background:var(--act)}.sw:checked::after{inset-inline-start:27px;background:var(--onact)}
+label.f{display:grid;gap:7px;font-weight:500}label.row{min-height:52px;cursor:pointer;font-weight:500}
+details summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-inline-end:4px;transition:transform .15s}details[open]>summary::after{transform:rotate(225deg)}
+footer{position:sticky;bottom:0;z-index:3;padding:18px 14px 12px;background:linear-gradient(transparent,var(--bg) 26px);display:grid;gap:10px}
+#dock{display:flex;gap:10px}#dock:empty{display:none}
+#dock .go{box-shadow:0 8px 22px light-dark(#1d4a8f33,#0000)}#dock .alt{background:var(--card);box-shadow:var(--sh)}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:auto;background:var(--card);border-radius:26px;padding:6px;box-shadow:0 2px 6px #1a245012,0 12px 34px #1a245021}
+nav button{padding:4px 5px;line-height:1.15;font-size:min(.9rem,4.7vw);color:var(--mute);display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;position:relative;font-weight:500;border-radius:20px}
+nav [aria-current]{color:var(--act);background:var(--soft);font-weight:600}
+nav em{position:absolute;top:6px;inset-inline-start:calc(50% + 8px);font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:var(--card);font-size:13px;font-weight:600;line-height:20px;text-align:center;padding:0 5px}
+#toast{background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;animation:in .2s ease-out}
+#toast[hidden]{display:none}#toast button{font-weight:600;text-decoration:underline;text-underline-offset:4px;flex:none;padding:0 6px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:90vh;border-radius:30px 30px 0 0;background:var(--card);color:var(--ink)}
+dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(100%)}}
+dialog::backdrop{background:#0a0d1c80;animation:fade .2s}@keyframes fade{from{opacity:0}}
+dialog>div{padding:10px 20px 26px;display:grid;gap:18px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 2px}
+.shead{display:flex;align-items:center;gap:14px}.shead>div{flex:1}.shead h2{font-size:1.35rem}
+.x0{width:48px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none;color:var(--mute)}
+dialog .list{padding:0}.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{background:var(--bg);border-radius:14px;font-weight:500;min-height:52px;overflow-wrap:anywhere}.pick .on{background:var(--act);color:var(--onact);font-weight:600}
+.tick{width:76px;height:76px;border-radius:50%;background:var(--soft);color:var(--act);display:grid;place-items:center;margin:6px auto 0}.tick svg{width:38px;height:38px;stroke-width:2.6!important}.tick path{stroke-dasharray:30;animation:dr .45s .12s ease-out both}@keyframes dr{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.ctr{text-align:center}
+</style>
+</head>
+<body>
+<section id="login" dir="rtl"><form class="card" id="lf"><h1>סידור עבודה</h1><p class="mute" id="lm">נכנסים עם השם והסיסמה שקיבלת.</p><div id="lx" hidden><label class="f">שם<input type="text" id="ln" name="username" autocomplete="username" maxlength="30"></label><label class="f">סיסמה<input type="password" id="lc" name="password" autocomplete="current-password" inputmode="numeric" maxlength="12"></label><button class="sm" type="button" id="ls">להציג סיסמה</button><p class="sub bad" id="le" role="alert"></p><button class="go" id="lg">להיכנס</button><div id="lt"></div></div></form></section>
+<div id="app" dir="rtl" hidden>
+<header><img id="logo" alt="הלוגו"><div><h1 id="ht">סידור משמרות</h1><p><span id="hs"></span><span id="sync" role="status" hidden></span><span id="dm" hidden>הדגמה</span></p></div><button id="who" data-act="me" aria-haspopup="dialog"></button></header>
+<main id="v"></main>
+<footer><div id="toast" role="status" hidden></div><div id="dock"></div><nav id="nav" aria-label="ניווט"></nav></footer>
+</div>
+<dialog dir="rtl" id="dlg" aria-labelledby="dh"></dialog>
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='he';
+/* ===== חוקי האפליקציה: מי רשאי לשנות מה. אותו קוד רץ גם בשרת וגם בטלפון ===== */
+function coreFactory() {
+  var K = ['m', 'a', 'n'], KH = { m: [7, 15], a: [15, 23], n: [23, 31] }, POS = ['s', 'l', 'g', 't', 'x', 'y'], XP = ['c', 'd', 'e'], MORE = 5; /* XP: מי שמשלים רק כמה שעות. MORE: בכמה שעות אפשר להאריך משמרת */
+  function Oops(m) { this.oops = true; this.message = m; }
+  function no(m) { throw new Oops(m); }
+  function N(w) { return w ? 'need' : 'need0'; }
+  /* h: משמרת נפרדת עם שעות משלה, למשל 06:30 עד 18:30. היא לא נספרת בכמות האנשים של המשמרות האחרות */
+  function F(w) { return w ? 'fix' : 'fix0'; }
+  function fixed(S, w, key) { return key[2] === 'h' ? (S[F(w)] || {})[key.slice(0, 2)] : null; }
+  function base(d, k) { return (k === 'm' && d < 6) || (k === 'a' && d < 5) ? 4 : 3; }
+  function need(S, w, d, k) { var v = (S[N(w)] || {})[d + k]; return v === undefined ? base(d, k) : v; }
+  function posIx(key) { return POS.indexOf(key[2]); }
+  function okKey(S, w, key) { return typeof key === 'string' && /^[0-6][man][slgtxycdeh]$/.test(key) && (!!fixed(S, w, key) || XP.indexOf(key[2]) >= 0 || (posIx(key) >= 0 && posIx(key) < need(S, w, +key[0], key[1]))); }
+  /* שעות של משמרת אחת, למשל [16,23]. מחזיר null אם אלה השעות הרגילות */
+  function hrs(k, g) {
+    var h = KH[k], x = (g || [])[0], y = (g || [])[1]; if (typeof x !== 'number' || typeof y !== 'number' || Math.round(x * 2) !== x * 2 || Math.round(y * 2) !== y * 2 || y <= x || x < h[0] - MORE || y > h[1] + MORE) no('שעות לא תקינות');
+    return x === h[0] && y === h[1] ? null : [x, y];
+  }
+  function put(p, h) { var s = { p: p }; if (h) s.h = h; return s; }
+  function slot(S, w, key) { return (S.w[w] || {})[key]; }
+  function span(w, key, s) { var h = (s && s.h) || KH[key[1]], o = (w * 7 + +key[0]) * 24; return [o + h[0], o + h[1]]; }
+  function shifts(S, i) {
+    var out = [];
+    [0, 1].forEach(function (w) { Object.keys(S.w[w] || {}).forEach(function (key) { var s = S.w[w][key]; if (s.p === i) { var x = span(w, key, s); out.push({ w: w, key: key, a: x[0], b: x[1] }); } }); });
+    return out;
+  }
+  /* פחות מ-8 שעות מנוחה, או חפיפה */
+  function hard(S, i, a, b, skip) {
+    return shifts(S, i).some(function (s) { if (skip && s.w === skip.w && s.key === skip.key) return false; return (s.a < b && a < s.b) || (a >= s.b ? a - s.b : s.a - b) < 8; });
+  }
+  /* t הוא שעון קיר בישראל, במילישניות. השבוע מתחלף ביום ראשון ב-07:00, כשנגמרת משמרת הלילה */
+  function weekOf(t) { var d = new Date(t - 7 * 36e5); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay())).toISOString().slice(0, 10); }
+  function hour(S, t) { return (t - Date.parse(S.ws + 'T00:00:00Z')) / 36e5; }
+  function hhmm(t) { return new Date(t).toISOString().slice(11, 16); }
+  function roll(S, t) {
+    var cur = weekOf(t); if (S.ws >= cur) return false;
+    var next = Date.parse(cur) - Date.parse(S.ws) === 7 * 864e5;
+    if (Object.keys(S.w[0] || {}).length) S.last = S.w[0];
+    if (!next && S.w[1] && Object.keys(S.w[1]).length) S.last = S.w[1];
+    S.w = [(next && S.w[1]) || {}, null]; S.pub0 = next ? !!S.pub : false; S.need0 = next ? Object.assign({}, S.need) : {}; S.fix0 = next ? Object.assign({}, S.fix) : {};
+    S.ws = cur; S.pub = false; S.open = true; S.req = {}; S.sw = []; S.rev = (S.rev || 0) + 1; S.u = null;
+    return true;
+  }
+
+  function name(v) { var n = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 24); return n || no('צריך לכתוב שם'); }
+  function person(S, i) { return typeof i === 'number' && S.people[i] && !S.people[i].off ? i : no('העובד לא נמצא'); }
+  function week(w) { return w === 0 || w === 1 ? w : no('שבוע לא תקין'); }
+  function norm(n) { return String(n === undefined || n === null ? '' : n).replace(/[.,'"`׳״’]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function taken(S, n, skip) { return norm(n) === 'רות' || !norm(n) || S.people.some(function (p, j) { return j !== skip && !p.off && norm(p.n) === norm(n); }); }
+  function live(z) { return z.st === 'open' || z.st === 'wait'; }
+  function dropSw(S, f) { S.sw = S.sw.filter(function (z) { return !(live(z) && f(z)); }); }
+  function find(S, id) { var z = S.sw.filter(function (x) { return x.id === id; })[0]; return z || no('הבקשה כבר לא קיימת'); }
+  function cleanReq(r, t) {
+    r = r || {}; var c = {}; Object.keys(r.c || {}).forEach(function (k) { if (/^[0-6][man]$/.test(k) && r.c[k] === 2) c[k] = 2; });
+    return { c: c, note: String(r.note || '').slice(0, 200), at: hhmm(t) };
+  }
+  function hi(S, who) { S.seen = Object.assign({}, S.seen); S.seen[who] = 1; }
+  function zoom(S, who, a) { S.z = Object.assign({}, S.z); S.z[who] = [0, 1, 2].indexOf(a.v) < 0 ? 0 : a.v; }
+
+  var WORKER = {
+    hi: hi, zoom: zoom,
+    submit: function (S, me, a, t) { if (!S.open) no('ההגשה סגורה'); S.req[me] = cleanReq(a.r, t); },
+    offer: function (S, me, a, t) {
+      var w = week(a.w), s = okKey(S, w, a.key) && slot(S, w, a.key); if (!s || s.p !== me || !(w ? S.pub : S.pub0)) no('המשמרת כבר לא שלך');
+      if (span(w, a.key, s)[0] <= hour(S, t)) no('המשמרת כבר התחילה');
+      if (S.sw.some(function (z) { return live(z) && z.w === w && z.key === a.key; })) no('כבר ביקשת מחליף');
+      S.nid = (S.nid || 0) + 1; S.sw.push({ id: S.nid, w: w, key: a.key, from: me, to: null, st: 'open' });
+    },
+    take: function (S, me, a, t) {
+      var z = find(S, a.id); if (z.st !== 'open' || z.from === me || !(z.w ? S.pub : S.pub0)) no('מישהו כבר לקח');
+      var s = slot(S, z.w, z.key); if (!s || s.p !== z.from) no('הסידור השתנה'); var x = span(z.w, z.key, s);
+      if (x[0] <= hour(S, t)) no('המשמרת כבר התחילה'); if (!posIx(z.key) && !S.people[me].lead) no('צריך אחמ״ש');
+      if (hard(S, me, x[0], x[1])) no('זה קרוב מדי למשמרת אחרת שלך'); z.to = me; z.st = 'wait';
+    },
+    cancel: function (S, me, a) {
+      var z = find(S, a.id); if (!live(z)) no('הבקשה כבר טופלה');
+      if (z.to === me) { z.to = null; z.st = 'open'; } else if (z.from === me) S.sw = S.sw.filter(function (x) { return x !== z; }); else no('זו לא בקשה שלך');
+    }
+  };
+  var BOSS = {
+    hi: hi, zoom: zoom,
+    submitFor: function (S, _, a, t) { S.req[person(S, a.i)] = cleanReq(a.r, t); },
+    open: function (S, _, a) { S.open = !!a.v; },
+    pub: function (S, _, a) { var w = week(a.w); if (w && !S.w[1]) no('אין עדיין סידור'); S[w ? 'pub' : 'pub0'] = !!a.v; },
+    roster: function (S, _, a) {
+      var o = {}; Object.keys(a.a || {}).forEach(function (k) { var s = a.a[k] || {}; if (okKey(S, 1, k)) o[k] = put(person(S, s.p), (s.h ? hrs(k[1], s.h) : null) || fixed(S, 1, k)); });
+      S.w[1] = o; S.pub = false; dropSw(S, function (z) { return z.w === 1; });
+    },
+    set: function (S, _, a) {
+      var w = week(a.w), key = a.key; if (!S.w[w] || !okKey(S, w, key)) no('המקום כבר לא קיים');
+      if (a.p === null || a.p === undefined) delete S.w[w][key];
+      else { /* h: שעות חדשות, null: השעות הרגילות, בלי h: השעות שהיו */
+        var i = person(S, a.p), old = S.w[w][key], g = a.h === undefined ? (old && old.h) || null : a.h === null ? null : hrs(key[1], a.h); g = g || fixed(S, w, key); var nw = put(i, g), x = span(w, key, nw);
+        if (!g && XP.indexOf(key[2]) >= 0) no('צריך לבחור שעות'); if (hard(S, i, x[0], x[1], { w: w, key: key })) no('הוא עובד אז או קרוב מדי'); S.w[w][key] = nw; }
+      dropSw(S, function (z) { return z.w === w && z.key === key; });
+    },
+    hours: function (S, _, a) {
+      var w = week(a.w), s = okKey(S, w, a.key) && slot(S, w, a.key); if (!s) no('אין שם עובד'); var g = hrs(a.key[1], a.h);
+      if (g) s.h = g; else if (XP.indexOf(a.key[2]) < 0 && a.key[2] !== 'h') delete s.h; else s.h = KH[a.key[1]].slice();
+    },
+    addSlot: function (S, _, a) {
+      var w = week(a.w), v = String(a.v); if (!/^[0-6][man]$/.test(v)) no('משמרת לא תקינה'); var n = need(S, w, +v[0], v[1]); if (n >= POS.length) no('אין מקום לעוד');
+      var o = Object.assign({}, S[N(w)]); o[v] = n + 1; S[N(w)] = o;
+    },
+    fix: function (S, _, a) {
+      var w = week(a.w), v = String(a.v), o = Object.assign({}, S[F(w)]); if (!/^[0-6][man]$/.test(v)) no('משמרת לא תקינה');
+      if (a.h) o[v] = hrs(v[1], a.h) || KH[v[1]].slice(); else { delete o[v]; if (S.w[w]) delete S.w[w][v + 'h']; dropSw(S, function (z) { return z.w === w && z.key === v + 'h'; }); }
+      S[F(w)] = o;
+    },
+    rmSlot: function (S, _, a) {
+      var w = week(a.w); if (!okKey(S, w, a.key) || posIx(a.key) < 1) no('אי אפשר להוריד את המקום הזה');
+      var v = a.key.slice(0, 2), n = need(S, w, +v[0], v[1]), x = posIx(a.key), o = S.w[w] || {}, i;
+      for (i = x; i < n - 1; i++) { if (o[v + POS[i + 1]]) o[v + POS[i]] = o[v + POS[i + 1]]; else delete o[v + POS[i]]; }
+      delete o[v + POS[n - 1]]; var q = Object.assign({}, S[N(w)]); q[v] = n - 1; S[N(w)] = q;
+      dropSw(S, function (z) { return z.w === w && z.key.slice(0, 2) === v && posIx(z.key) >= x; });
+    },
+    approve: function (S, _, a) {
+      var z = find(S, a.id), s = slot(S, z.w, z.key); if (z.st !== 'wait') no('הבקשה כבר טופלה'); if (!s || s.p !== z.from) no('הסידור השתנה');
+      var x = span(z.w, z.key, s); person(S, z.to); if (hard(S, z.to, x[0], x[1])) no('הוא עובד קרוב מדי למשמרת הזאת'); s.p = z.to; z.st = 'ok';
+    },
+    reject: function (S, _, a) { var z = find(S, a.id); if (z.st !== 'wait') no('הבקשה כבר טופלה'); z.st = 'no'; },
+    addPerson: function (S, _, a, t, rnd) {
+      var n = name(a.n); if (S.people.length >= 120) no('יש כבר יותר מדי עובדים'); if (taken(S, n, -1)) no('כבר יש עובד בשם הזה');
+      S.people.push({ n: n, lead: !!a.lead }); if (rnd) { S.keys[S.people.length - 1] = rnd('key'); S.codes[S.people.length - 1] = rnd('code'); }
+    },
+    editPerson: function (S, _, a) { var i = person(S, a.i), n = name(a.n); if (taken(S, n, i)) no('כבר יש עובד בשם הזה'); S.people[i] = { n: n, lead: !!a.lead }; },
+    dropPerson: function (S, _, a, t) {
+      var i = person(S, a.i), h = hour(S, t); shifts(S, i).forEach(function (s) { if (s.a > h) delete S.w[s.w][s.key]; });
+      S.people[i].off = true; if (S.keys) delete S.keys[i]; delete S.codes[i]; delete S.req[i]; dropSw(S, function (z) { return z.from === i || z.to === i; });
+    },
+    /* סיסמה חדשה מנתקת את כל הטלפונים שנכנסו עם הישנה */
+    newCode: function (S, _, a, t, rnd) { var i = a.i === 'b' ? 'b' : person(S, a.i); if (rnd) { S.keys[i] = rnd('key'); S.codes[i] = rnd('code', i === 'b' ? 8 : 6); if (i !== 'b' && S.seen) delete S.seen[i]; } },
+    url: function (S, _, a) { var u = String(a.v || '').trim(); if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w.\/-]+\/exec$/.test(u)) no('צריך קישור שנגמר ב־exec'); S.url = u; }
+  };
+  /* who הוא 'b' לאחראית, או המספר של העובד */
+  function run(S, who, op, a, t, rnd) {
+    var T = who === 'b' ? BOSS : WORKER; if (!Object.prototype.hasOwnProperty.call(T, op)) no('אין הרשאה');
+    if (who !== 'b') person(S, who); T[op](S, who, a || {}, t, rnd); S.rev = (S.rev || 0) + 1; S.u = op === 'newCode' || op === 'hi' || op === 'zoom' || op === 'url' ? null : who;
+  }
+  /* מה כל אחד מקבל לטלפון שלו. עובד לא מקבל בקשות, הערות וקישורים של אחרים */
+  function view(S, who) {
+    var v = { rev: S.rev, ws: S.ws, people: S.people, open: S.open, pub: S.pub, pub0: S.pub0, need0: S.need0, fix0: S.fix0 || {}, z: (S.z || {})[who] || 0, hello: !(S.seen || {})[who], url: S.url || '' };
+    if (who === 'b') return Object.assign(v, { role: 'b', w: S.w, need: S.need, fix: S.fix || {}, req: S.req, sw: S.sw, last: S.last || {}, codes: S.codes, seen: S.seen || {} });
+    var r = {}; if (S.req[who]) r[who] = S.req[who];
+    return Object.assign(v, { role: 'w', me: who, w: [S.pub0 ? S.w[0] : {}, S.pub ? S.w[1] : null], need: S.pub ? S.need : {}, fix: S.pub ? S.fix || {} : {}, req: r,
+      sw: S.sw.filter(function (z) { return (z.w ? S.pub : S.pub0) && (z.st === 'open' || z.from === who || z.to === who); }) });
+  }
+  return { norm: norm, run: run, view: view, roll: roll, weekOf: weekOf, hour: hour, need: need };
+}
+var CORE=coreFactory();
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const K=['m','a','n'],KN={m:'בוקר',a:'צהריים',n:'לילה'},KH={m:[7,15],a:[15,23],n:[23,31]};
+/* people needed in every shift; the first one is the shift lead */
+const POS=[{id:'s',lead:1},{id:'l'},{id:'g'},{id:'t'},{id:'x'},{id:'y'}];
+const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const base=(d,k)=>(k==='m'&&d<6)||(k==='a'&&d<5)?4:3;
+/* how many people a shift needs; Ruth can change it, for this week (need0) and for the next (need) */
+const need=(w,d,k)=>(w?S.need:S.need0)?.[d+k]??base(d,k);
+const slots=w=>WD.flatMap((_,d)=>K.flatMap(k=>[...(fixOf(w,d+k)?[d+k+'h']:[]),...POS.slice(0,need(w,d,k)).map(p=>d+k+p.id)]));
+/* slot h: a separate shift with hours of its own, not counted with the others */
+const fixOf=(w,v)=>((w?S.fix:S.fix0)||{})[v];
+const dm=(w,d)=>{const x=new Date(Date.parse(S.ws)+(w*7+d)*864e5);return x.getUTCDate()+'/'+(x.getUTCMonth()+1)};
+const hh=h=>String(Math.floor(h)%24).padStart(2,'0')+(h%1?':30':':00');
+const hr=(a,b)=>`<bdi dir="ltr">${hh(a)}–${hh(b)}</bdi>`;
+/* ---------- the data comes from the server; every change is shown at once and then saved there ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})}catch{return null}})();
+const wall=()=>{const d=new Date();if(!fmt)return d-d.getTimezoneOffset()*6e4;const p={};fmt.formatToParts(d).forEach(x=>p[x.type]=+x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)};
+let KEY='',srv=null,LS='',BOSS='',BRAND='',SITE='',cur=null,Q=[],busy=false,fails=0,undoRev=0;
+const S={draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},week:0,day:0,forp:null};
+const SK=['rev','ws','people','w','pub','pub0','open','need','need0','fix','fix0','req','sw','codes','seen','url','z','last','hello','role','me'];
+const now=()=>CORE.hour(S,wall()),TD=()=>Math.floor(now()/24);
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({ws:S.ws,draft:S.draft,pay:S.pay}))}catch{}};
+function sync(){const v=clone(srv),who=v.role==='b'?'b':v.me,t=wall();v.nid=1e9;Q.forEach(q=>{if(q.op!=='undo')try{CORE.run(v,who,q.op,q.a,t)}catch{}});cur=v;if(S.ws&&S.ws!==v.ws)S.draft={};SK.forEach(k=>S[k]=v[k])}
+const call=async q=>{const r=await fetch('https://riqmxzlirbbbelvefqut.supabase.co/functions/v1/sidur',{method:'POST',body:JSON.stringify({...q,key:KEY})});if(!r.ok)throw 0;return r.json()};
+function go(op,a,msg,o={}){
+  if(op!=='undo')try{CORE.run(clone(cur),S.role==='b'?'b':S.me,op,a,wall())}catch(e){toast(e.message||'לא הצליח');return false}
+  Q.push({id:Math.random().toString(36).slice(2,12),op,a,msg,done:o.done,rev:o.rev});sync();render(o.top);pump();return true}
+async function pump(){
+  if(busy||!Q.length)return stat();busy=true;stat();const q=Q[0];let r;
+  try{r=await call({id:q.id,op:q.op,a:q.a,rev:q.rev});if(r.again&&fails<3)throw 0;fails=0}catch{fails++;busy=false;stat();setTimeout(pump,Math.min(15e3,2e3*fails));return}
+  busy=false;if(r.out)return bye();Q.shift();if(r.key)KEY=r.key;if(r.v)srv=r.v;sync();repaint();
+  if(r.err)toast(r.again?'לא נשמר. כדאי לנסות שוב':r.err);else{undoRev=srv.rev;if(q.msg)toast(q.msg,!Q.length&&!/undo|newCode|url/.test(q.op));if(q.done)q.done(r)}
+  pump()}
+async function poll(){if(!srv||busy||Q.length||document.hidden)return;try{const r=await call({op:'get',rev:srv.rev});if(r.out)return bye();if(!r.v||busy||Q.length||r.v.rev<srv.rev)return;srv=r.v;sync();repaint();$('undo')?.remove()}catch{}}
+const repaint=()=>{if(/^(note|find)$/.test(document.activeElement?.id))return badges();render()};
+let stm;function stat(){const e=$('sync');clearTimeout(stm);if(fails){e.textContent='אין חיבור, מנסה שוב';e.hidden=false}else if(Q.length)stm=setTimeout(()=>{if(Q.length&&!fails){e.textContent='שומר';e.hidden=false}},350);else e.hidden=true}
+const disk={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+/* sign in, stay signed in on this phone, sign out */
+function begin(r){KEY=r.key||KEY;srv=r.v;Q=[];fails=0;busy=false;BOSS=r.x.boss;BRAND=r.x.brand;SITE=r.x.site;$('logo').src=r.x.logo;disk.set('sidur-key',KEY);LS='sidur-'+(srv.role==='b'?'b':srv.me);
+  Object.assign(S,{ws:'',draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},forp:null});sync();S.day=TD()%7;S.week=TD()>6?1:0;find='';
+  try{const o=JSON.parse(disk.get(LS));if(o){if(o.ws===S.ws)S.draft=o.draft||{};if(o.pay)S.pay=o.pay}}catch{}
+  $('login').hidden=true;$('app').hidden=false;$('dm').hidden=!window.DEMO;hush();render(true);if(S.hello)go('hi',{})}
+function front(msg){srv=null;Q=[];KEY='';disk.set('sidur-key',null);shut();$('app').hidden=true;$('login').hidden=false;$('lx').hidden=false;$('lm').textContent=msg||'נכנסים עם השם והסיסמה שקיבלת.';$('lc').value='';$('le').textContent='';document.documentElement.dataset.z=0;scrollTo(0,0);
+  if(window.DEMO)$('lt').innerHTML=`<details><summary>רשימת הסיסמאות, רק בהדגמה</summary><p class="sub">לוחצים על שם כדי להיכנס בתור אותו אדם.</p>${DEMO.list().map(([n,c])=>`<button type="button" class="li" data-fill="${esc(n)}|${c}"><span class="f"><b>${esc(n)}</b></span><bdi>${c}</bdi></button>`).join('')}<button type="button" class="alt" id="dreset">להתחיל את ההדגמה מחדש</button></details>`}
+const bye=()=>front('צריך להיכנס מחדש. אם הסיסמה לא עובדת, מבקשים חדשה מרות.');
+async function enter(){const b=$('lg'),e=$('le');if(b.disabled)return;if(!$('ln').value.trim()||!$('lc').value.trim()){e.textContent='צריך למלא שם וסיסמה';return}
+  b.disabled=true;b.textContent='רגע...';e.textContent='';let r;try{r=await call({op:'login',name:$('ln').value,code:$('lc').value})}catch{}b.disabled=false;b.textContent='להיכנס';
+  if(!r||r.again)e.textContent='אין חיבור. כדאי לנסות שוב';else if(r.err)e.textContent=r.err;else{document.activeElement?.blur();begin(r)}}
+async function boot(){KEY=disk.get('sidur-key')||'';if(!KEY)return front();$('lm').textContent='טוען...';for(let i=0;i<3;i++){try{const r=await call({op:'get',full:1});if(r.out)return front();if(r.v)return begin(r)}catch{}$('lm').textContent='אין חיבור, מנסה שוב';await new Promise(f=>setTimeout(f,2e3*(i+1)))}const k=KEY;front('אין חיבור. אפשר לנסות שוב.');disk.set('sidur-key',k)}
+
+
+/* ---------- rules ---------- */
+const nm=i=>esc(S.people[i]?.n||'');
+const span=(w,key,s)=>{const h=s?.h||key[2]==='h'&&fixOf(w,key.slice(0,2))||KH[key[1]],o=(w*7+ +key[0])*24;return[o+h[0],o+h[1]]};
+const XP=['c','d','e'],MORE=5; /* c,d,e: someone who fills in for a few hours only */
+const posOf=key=>POS.find(p=>p.id===key[2])||(key[2]==='h'?{id:'h',f:1}:{id:key[2],x:1});
+const entries=()=>[0,1].flatMap(w=>Object.keys(S.w[w]||{}).map(key=>{const s=S.w[w][key],[a,b]=span(w,key,s);return{w,key,p:s.p,a,b}}));
+/* a shift is full when every hour has enough people, also when someone of the shift before or after covers it */
+function cover(w,d,k,E=entries()){
+  const A=(w*7+d)*24,[x,y]=KH[k],n=need(w,d,k),own=e=>e.w===w&&e.key.startsWith(d+k),lack=[],nof=fixOf(w,d+k)&&!S.w[w]?.[d+k+'h']?[d+k+'h']:[];E=E.filter(e=>e.key[2]!=='h');
+  for(let h=x;h<y;h+=.5)lack.push(n-E.filter(e=>e.a<=A+h&&e.b>A+h).length);
+  const empty=POS.slice(0,n).map(p=>d+k+p.id).filter(q=>!S.w[w]?.[q]),show=Math.min(empty.length,Math.max(0,Math.min(...lack))),holes=[];
+  lack.forEach((v,i)=>{v-=show;if(v<=0)return;const l=holes[holes.length-1];const q=x+i/2;if(l&&l.b===q&&l.n===v)l.b+=.5;else holes.push({w,d,k,a:q,b:q+.5,n:v})});
+  return{miss:[...empty.slice(0,show),...nof],spare:empty.slice(show),holes,via:E.filter(e=>!own(e)&&e.a<A+y&&e.b>A+x).map(e=>({p:e.p,a:Math.max(e.a-A,x),b:Math.min(e.b-A,y)}))}}
+function shifts(i,w,src){const o=src||S.w[w];if(!o)return[];return Object.keys(o).filter(k=>o[k].p===i).map(key=>{const[a,b]=span(w,key,o[key]);return{key,w,a,b,k:key[1],d:+key[0],pos:posOf(key)}}).sort((x,y)=>x.a-y.a)}
+/* returns null, {hard,msg} */
+function clash(list,a,b){let r=null;for(const s of list){if(s.a<b&&a<s.b)return{hard:1,msg:'כבר במשמרת בשעות האלה'};const g=a>=s.b?a-s.b:s.a-b;if(g<8)return{hard:1,msg:'פחות מ־8 שעות מנוחה'};if(g===8)r={hard:0,msg:'רק 8 שעות מנוחה'}}return r}
+const both=(i,skip)=>[...shifts(i,0),...shifts(i,1)].filter(s=>!(skip&&s.w===skip.w&&s.key===skip.key));
+const want=(i,key)=>S.req[i]?(S.req[i].c[key.slice(0,2)]||0):0;
+function check(w){const o=S.w[w]||{},E=entries(),t=now(),all=WD.flatMap((_,d)=>K.map(k=>cover(w,d,k,E))),miss=all.flatMap(c=>c.miss),holes=all.flatMap(c=>c.holes).filter(h=>(w*7+h.d)*24+h.b>t),rest=[],no=[];
+  S.people.forEach((_,i)=>{const l=shifts(i,w);l.forEach((s,j)=>{if(j&&s.a-l[j-1].b<=8)rest.push({i,s,g:s.a-l[j-1].b});if(w===1&&want(i,s.key)===2)no.push({i,s})})});return{miss,holes,rest,no}}
+function build(){
+  const N=S.people.length,tail=S.people.map((_,i)=>shifts(i,0)),past=Object.keys(S.w[0]||{}).length?tail:S.people.map((_,i)=>shifts(i,0,S.last||{})),max=()=>6;
+  /* aim for as many shifts, and the same hours, as this week */
+  const usual=S.people.map((_,i)=>past[i].length||3),habit=(i,k)=>!past[i].length?0:past[i].filter(s=>s.k===k).length/past[i].length;
+  const elig=key=>S.people.filter((p,i)=>!p.off&&want(i,key)!==2&&(!posOf(key).lead||p.lead)).length;
+  const ph=Object.entries(Object.keys(S.w[0]||{}).length?S.w[0]:S.last||{}).filter(e=>e[0][2]==='h').map(e=>e[1].p),SL=slots(1),hard=Object.fromEntries(SL.map(k=>[k,elig(k)]));let best=null;
+  for(let t=0;t<250;t++){
+    const out={},L=tail.map(x=>[...x]),cnt=Array(N).fill(0);let score=0,pref=0;
+    const order=SL.map(k=>[hard[k]+Math.random()*3,k]).sort((x,y)=>x[0]-y[0]);
+    for(const[,key]of order){const[a,b]=span(1,key);let bi=-1,bc=1e9;
+      for(let i=0;i<N;i++){const p=S.people[i],q=want(i,key);if(p.off||q===2||cnt[i]>=max(i)||(posOf(key).lead&&!p.lead))continue;
+        const c=clash(L[i],a,b);if(c?.hard)continue;
+        const cost=(posOf(key).f&&ph.includes(i)?-9:0)+(c?5:0)+cnt[i]/usual[i]*6-habit(i,key[1])*3+(p.lead&&!posOf(key).lead?1:0)+(key[1]==='n'?L[i].filter(s=>s.k==='n').length*.25:0)+Math.random()*1.5;
+        if(cost<bc){bc=cost;bi=i}}
+      if(bi<0){score+=100;continue}
+      out[key]={p:bi};cnt[bi]++;if(want(bi,key)===1)pref++;if(clash(L[bi],a,b))score+=4;L[bi].push({a,b,k:key[1]})}
+    score-=pref;if(!best||score<best.score)best={score,out,pref}}
+  return best}
+
+/* ---------- pieces ---------- */
+let dock='',head=['',''];
+const LEAD='אחמ״ש';
+const WL=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const plural=(n,one,many)=>n===1?one:n+' '+many;
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
+const dayWord=(w,d)=>{const x=w*7+d-TD();return x===0?'היום':x===1?'מחר':'יום '+WD[d]};
+const inH=h=>{const t=Math.max(1,Math.round(h*60));if(t<60)return plural(t,'דקה','דקות');const H=Math.round(t/60);return H>=48?Math.round(H/24)+' ימים':H===1?'שעה':H===2?'שעתיים':H+' שעות'};
+const range=w=>`${dm(w,0)}–${dm(w,6)}`;
+const IC={home:'<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',send:'<rect x="4.500" y="4" width="15" height="17" rx="3"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',in:'<path d="M3.500 13.500 6 5h12l2.500 8.500V19h-17zM3.500 13.500h5l1.500 2.500h4l1.500-2.500h5"/>',team:'<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',swap:'<path d="M4 8h15l-3.500-3.500M20 16H5l3.500 3.500"/>',redo:'<path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4h4"/>',yes:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',no:'<path d="M7.500 7.500l9 9M16.500 7.500l-9 9"/>',go:'<path d="M15 5l-7 7 7 7"/>',
+  m:'<circle cx="12" cy="12" r="4.300"/><path d="M12 2.800v2.200M12 19v2.200M2.800 12H5M19 12h2.200M5.500 5.500 7 7M17 17l1.500 1.500M18.500 5.500 17 7M7 17l-1.500 1.500"/>',a:'<path d="M7.300 16.500a4.700 4.700 0 0 1 9.400 0M2.800 16.500h18.400M7 20.500h10M12 5.500v3M4.800 9.300l1.800 1.800M19.200 9.300l-1.800 1.800"/>',n:'<path d="M20 14.300A8.300 8.300 0 1 1 9.700 4a6.500 6.500 0 0 0 10.300 10.300z"/>'};
+const ico=i=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`;
+const tile=k=>`<span class="ti ${k}">${ico(k)}</span>`,CH=`<span class="chev">${ico('go')}</span>`;
+const crew=(w,d,k,C=cover(w,d,k))=>[...POS.slice(0,need(w,d,k)).map(p=>({key:d+k+p.id,lead:p.lead,s:S.w[w]?.[d+k+p.id]})).filter(c=>c.s||C.miss.includes(c.key)),...(fixOf(w,d+k)?[{key:d+k+'h',s:S.w[w]?.[d+k+'h'],fh:fixOf(w,d+k)}]:[]),...XP.map(x=>({key:d+k+x,s:S.w[w]?.[d+k+x]})).filter(c=>c.s)];
+const viaTxt=(v,k)=>v.b<KH[k][1]?'עד '+hh(v.b):v.a>KH[k][0]?'מ־'+hh(v.a):hr(v.a,v.b),viaHtml=(C,k)=>C.via.map(v=>`<div class="via ${S.role==='w'&&v.p===S.me?'me':''}"><span>${nm(v.p)}</span><small>${viaTxt(v,k)}</small></div>`).join('');
+const mates=s=>[...crew(s.w,s.d,s.k).filter(c=>c.s&&c.s.p!==S.me),...cover(s.w,s.d,s.k).via.filter(v=>v.p!==S.me).map(v=>({key:'',s:{p:v.p,t:viaTxt(v,s.k)}}))];
+const swOf=s=>S.sw.find(z=>z.w===s.w&&z.key===s.key&&z.from===S.me&&/open|wait/.test(z.st));
+const weekSeg=()=>`<div class="seg" role="group" aria-label="שבוע"><button id="wk0" data-act="week" data-v="0" aria-pressed="${!S.week}">השבוע</button><button id="wk1" data-act="week" data-v="1" aria-pressed="${!!S.week}">השבוע הבא</button></div>`;
+const daySel=(w,mark)=>`<div class="days" role="group" aria-label="יום">${WD.map((x,d)=>`<button id="day${d}" data-act="day" data-v="${d}" aria-pressed="${S.day===d}" ${w*7+d===TD()?'data-today':''} aria-label="יום ${x} ${dm(w,d)}">${WL[d]}<b>${dm(w,d).split('/')[0]}</b><i class="${mark(d)}"></i></button>`).join('')}</div>`;
+const person=(q,edit)=>{const sub=[q.lead?LEAD:'',q.s?.h?hr(...q.s.h):q.s?.t||(q.fh?hr(...q.fh):'')].filter(Boolean).join(', '),inn=`<span>${q.s?nm(q.s.p):edit?'לבחור עובד':'חסר עובד'}</span>${sub?`<small>${sub}</small>`:''}`,cl=!q.s?'x':!edit&&q.s.p===S.me?'me':'';
+  return edit?`<button id="sl${q.key}" data-act="pick" data-v="${q.key}" class="${cl}">${inn}</button>`:`<div class="${cl}">${inn}</div>`};
+const dayCards=(w,edit)=>K.map(k=>{const C=cover(w,S.day,k),c=crew(w,S.day,k,C),n=C.miss.length;return`<section class="card" aria-label="${KN[k]}"><div class="row" style="justify-content:start">${tile(k)}<div style="flex:1"><h2>${KN[k]}</h2><span class="sub">${hr(...KH[k])}</span></div>${n?`<b class="bad">${plural(n,'חסר אחד','חסרים')}</b>`:''}</div><div class="ppl">${c.map(q=>person(q,edit)).join('')}${viaHtml(C,k)}${edit&&(C.spare.length||need(w,S.day,k)<POS.length)?`<button class="add" id="ad${S.day}${k}" data-act="addSlot" data-v="${S.day}${k}" aria-label="להוסיף מקום למשמרת ${KN[k]}">+ להוסיף</button>`:''}</div>${edit?C.holes.map(h=>`<button class="hole" id="ho${S.day}${k}${h.a}" data-act="hole" data-v="${w}|${h.d}|${k}|${h.a}|${h.b}"><span>${plural(h.n,'חסר אחד','חסרים')} ${hr(h.a,h.b)}</span><b>להשלים</b></button>`).join(''):''}</section>`}).join('');
+const hSel=(id,key,v,a,b)=>`<select id="${id}" data-h="${key}" aria-label="${id==='h0'?'שעת התחלה':'שעת סיום'}">${Array.from({length:(b-a)*2+1},(_,i)=>a+i/2).map(h=>`<option value="${h}" ${h===v?'selected':''}>${hh(h)}</option>`).join('')}</select>`;
+/* the same table everywhere: a row for each day, a column for each shift */
+const table=(cell,edit)=>`<div class="tb ${edit?'':'ro'}"><span></span>${K.map(k=>`<span class="h ${k}">${ico(k)}${KN[k]}</span>`).join('')}${WD.map((x,d)=>(edit?`<button class="d" id="dd${d}" data-act="dayoff" data-v="${d}" aria-label="יום ${x} ${dm(1,d)}, לסמן או לבטל את כל היום">`:'<div class="d">')+`${x}<small>${dm(1,d)}</small>`+(edit?'</button>':'</div>')+K.map(k=>cell(d,k)).join('')).join('')}</div>`;
+const reqTable=c=>table((d,k)=>{const on=c[d+k]!==2;return`<div class="c ${k} ${on?'on':''}" role="img" aria-label="${WD[d]} ${KN[k]}: ${on?'יכול':'לא יכול'}">${ico(on?'yes':'no')}</div>`});
+
+/* ---------- worker ---------- */
+const V={};
+V.home=()=>S.role==='b'?bossHome():myHome();
+function pass(s,t){if(!s)return`<section class="pass"><p class="d" style="margin:0">אין לך משמרת קרובה</p></section>`;
+  const on=s.a<=t,m=mates(s),near=(on?s.b:s.a)-t<1;
+  return`<button class="pass" id="pass" data-act="shift" data-v="${s.w}|${s.key}"><span class="row"><span class="chip">${ico(s.k)}משמרת ${KN[s.k]}</span><span class="cnt">${on?'נשארו '+inH(s.b-t):'בעוד '+inH(s.a-t)}</span></span><span class="d">${on?'אתה במשמרת עכשיו':dayWord(s.w,s.d)}</span><span class="t">${hr(s.a,s.b)}</span>${on?`<span class="bar"><i style="width:${Math.round((t-s.a)/(s.b-s.a)*100)}%"></i></span>`:''}<span class="f">${near?`לא לשכוח לדווח ${on?'יציאה':'כניסה'} בשעון הנוכחות`:m.length?'עם '+and(m.map(c=>nm(c.s.p))):'לבד במשמרת'}</span></button>`}
+function myHome(){
+  const t=now(),wk=shifts(S.me,0),nxt=S.pub?shifts(S.me,1):[],up=[...wk,...nxt].filter(s=>s.b>t),sent=S.req[S.me];
+  head=['היי '+S.people[S.me].n,BRAND];
+  return pass(up[0],t)+
+  (sent||S.open&&!S.pub?`<section class="card row"><div><b>${sent?'הגשת לשבוע הבא':'השבוע הבא מחכה להגשה'}</b><span class="sub">${range(1)}${sent?'. אפשר לשנות':''}</span></div><button class="sm ${sent?'':'dark'}" id="gosub" data-act="tab" data-v="ask">${sent?'לשנות':'להגיש'}</button></section>`:'')+
+  `<section class="card"><div class="row"><h2>השבוע שלי</h2><span class="mute">${wk.reduce((x,s)=>x+s.b-s.a,0)} שעות</span></div><div class="wk">${WD.map((x,d)=>{const s=wk.find(s=>s.d===d),nw=d===TD();return s?`<button id="wd${d}" data-act="shift" data-v="0|${s.key}" class="${nw?'now':''}" aria-label="${x}, ${KN[s.k]}">${WL[d]}<span class="ti ${s.k} ${s.b<=t?'old':''}">${ico(s.k)}</span></button>`:`<span class="${nw?'now':''}">${WL[d]}<span class="ti none" role="img" aria-label="${x}, אין משמרת"></span></span>`}).join('')}</div><button class="alt" id="gomine" data-act="tab" data-v="mine" style="margin-top:14px">לכל המשמרות שלי</button></section>`}
+/* my shifts: both weeks, one row a day */
+V.mine=()=>{const t=now();head=['המשמרות שלי',BRAND];
+  const row=(w,d,L)=>{const s=L.filter(s=>s.d===d),n=w*7+d-TD(),day=`${n===0?'היום':n===1?'מחר':WD[d]}, ${dm(w,d)}`;return s.length?s.map(s=>{const z=swOf(s),m=mates(s);return`<button class="li ${s.b<=t?'past':''}" id="mi${w}${s.key}" data-act="shift" data-v="${w}|${s.key}">${tile(s.k)}<span class="f"><b>${day}</b><small>${KN[s.k]}, ${hr(s.a,s.b)}</small>${z?`<small style="color:var(--act);font-weight:500">${z.st==='wait'?nm(z.to)+' לוקח, מחכה לאישור':'מחפש מחליף'}</small>`:m.length?`<small>עם ${and(m.map(c=>nm(c.s.p)))}</small>`:''}</span>${CH}</button>`}).join(''):`<div class="li free"><span class="ti none"></span><span class="f">${day}</span><span class="mute">חופש</span></div>`};
+  const wk=w=>{const hid=w?!S.pub:!S.pub0,L=hid?[]:shifts(S.me,w),H=L.reduce((x,s)=>x+s.b-s.a,0);
+    return`<div class="row" style="padding:10px 4px 0;flex-wrap:wrap;gap:0 12px"><h2>${w?'השבוע הבא':'השבוע'} <span class="mute" style="font-weight:400;white-space:nowrap">${range(w)}</span></h2>${hid?'':`<span class="mute">${plural(L.length,'משמרת אחת','משמרות')}, ${H} שעות</span>`}</div>`+(hid?`<section class="card"><p class="mute">הסידור עוד לא פורסם. כשרות תפרסם אותו, המשמרות יופיעו כאן.</p></section>`:
+    `<section class="card list">${(()=>{const old=L.filter(s=>s.b<=t),D=WD.map((_,d)=>d),was=D.filter(d=>w*7+d<TD()&&!L.some(s=>s.d===d&&s.b>t)),rest=D.filter(d=>!was.includes(d));return(old.length?`<details id="was${w}"><summary><span class="mute">${plural(old.length,'משמרת אחת שהייתה','משמרות שהיו')}</span></summary>${was.map(d=>L.some(s=>s.d===d)?row(w,d,L):'').join('')}</details>`:'')+rest.map(d=>row(w,d,L)).join('')})()}</section>`)};
+  return wk(0)+wk(1)};
+V.sched=()=>{const w=S.week,hid=w?!S.pub:!S.pub0,mine=hid?[]:shifts(S.me,w);head=['סידור עבודה',range(w)];
+  return weekSeg()+(hid?`<section class="card stack ctr"><h2>הסידור עוד לא פורסם</h2><p class="mute">כשרות תפרסם אותו, הוא יופיע כאן.</p></section>`:daySel(w,d=>mine.some(s=>s.d===d)?'on':'')+dayCards(w,false))};
+const staff=()=>S.people.map((_,i)=>i).filter(i=>!S.people[i].off);
+const subj=()=>S.role==='b'?S.forp:S.me;
+const draft=()=>{const i=subj();return S.draft[i]||(S.draft[i]=S.req[i]?JSON.parse(JSON.stringify(S.req[i])):{c:{},note:''})};
+const flat=c=>JSON.stringify(Object.entries(c).filter(e=>e[1]===2).sort());
+const same=(x,y)=>y&&x.note===y.note&&flat(x.c)===flat(y.c);
+const openN=c=>21-Object.values(c).filter(v=>v===2).length;
+function askStat(){const b=$('send');if(!b)return;const r=S.req[subj()],D=draft(),ok=same(D,r),n=openN(D.c);
+  $('asn').textContent=n===21?'הכול פתוח. לוחצים על מה שלא מתאים':n?`פתוח ל־${n} מתוך 21 משמרות`:'לא סימנת אף משמרת';
+  const shutd=!S.open&&S.role==='w';b.disabled=shutd||!!ok;b.textContent=shutd?'רות סגרה את ההגשה':ok?'הוגש'+(r.at?' ב־'+r.at:''):r?'להגיש שוב':'להגיש'}
+V.ask=()=>{const D=draft();head=S.role==='b'?['הגשה של '+S.people[S.forp].n,'שבוע '+range(1)]:['מתי אתה יכול?','שבוע '+range(1)];dock='<button class="go" id="send" data-act="send"></button>';
+  return`${S.pub&&S.role==='w'?'<p style="padding:0 4px">הסידור לשבוע הזה כבר פורסם. אפשר עדיין לשלוח בקשה, ורות תראה אותה.</p>':''}<p class="mute" id="asn" role="status" style="padding:0 4px"></p>
+<section class="card" style="padding:0">${table((d,k)=>{const on=D.c[d+k]!==2;return`<button id="c${d}${k}" data-act="cell" data-v="${d}${k}" class="c ${k} ${on?'on':''}" aria-pressed="${on}" aria-label="${WD[d]} ${KN[k]}">${ico(on?'yes':'no')}</button>`},1)}</section>
+<section class="card stack"><textarea id="note" rows="1" maxlength="200" aria-label="הערה לרות" placeholder="הערה לרות, לא חובה">${esc(D.note)}</textarea></section>`};
+const swTxt=z=>{const[a,b]=span(z.w,z.key,S.w[z.w]?.[z.key]);return`${dayWord(z.w,+z.key[0])}, ${KN[z.key[1]]}, ${hr(a,b)}`};
+const shPay=s=>(s.b-s.a)*S.pay.r*(s.d===5?S.pay.f:s.d===6?S.pay.s:100)/100,nis=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
+const payLine=()=>{const L=shifts(S.me,0),h=L.reduce((x,s)=>x+s.b-s.a,0);return S.pay.r?`${h} שעות, בערך ${nis(L.reduce((x,s)=>x+shPay(s),0))} ברוטו`:`${h} שעות השבוע`};
+
+const DONE={ok:z=>`${nm(z.to)} במקום ${nm(z.from)}. אושר`,no:z=>`${nm(z.to)} במקום ${nm(z.from)}. לא אושר`};
+const doneList=L=>L.length?`<h2>טופלו</h2><section class="card list">${L.map(z=>`<div class="li">${tile(z.key[1])}<span class="f"><b>${DONE[z.st](z)}</b><small>${swTxt(z)}</small></span></div>`).join('')}</section>`:'';
+V.swap=()=>S.role==='b'?bossSwap():mySwap();
+function mySwap(){
+  const t=now(),up=[...shifts(S.me,0),...(S.pub?shifts(S.me,1):[])].filter(s=>s.a>t);head=['החלפות','לבקש או לקחת'];
+  const op=S.sw.filter(z=>z.st==='open'&&z.from!==S.me),tk=S.sw.filter(z=>z.to===S.me&&z.st==='wait');
+  return`<h2>מי מחפש מחליף</h2><section class="card list">${op.map(z=>{const[a,b]=span(z.w,z.key,S.w[z.w][z.key]),c=clash(both(S.me),a,b),lead=posOf(z.key).lead&&!S.people[S.me].lead,no=c?.hard||lead;return`<div class="li">${tile(z.key[1])}<span class="f"><b>${nm(z.from)}</b><small>${swTxt(z)}</small>${c||lead?`<small class="${no?'bad':''}">${lead?'צריך '+LEAD:c.msg}</small>`:''}</span><button class="sm dark" id="tk${z.id}" data-act="take" data-v="${z.id}" ${no?'disabled':''}>לקחת</button></div>`}).join('')}${tk.map(z=>`<div class="li">${tile(z.key[1])}<span class="f"><b>ביקשת לקחת מ${nm(z.from)}</b><small>${swTxt(z)}</small><small>מחכה לאישור של רות</small></span><button class="sm" id="cx${z.id}" data-act="cancel" data-v="${z.id}">לבטל</button></div>`).join('')}${op.length+tk.length?'':'<p class="mute" style="padding:18px 0">כרגע אף אחד לא מחפש מחליף.</p>'}</section>
+<h2>לבקש מחליף למשמרת שלי</h2><section class="card list">${up.map(s=>{const z=swOf(s);return`<div class="li">${tile(s.k)}<span class="f"><b>${dayWord(s.w,s.d)}, ${dm(s.w,s.d)}</b><small>${KN[s.k]}, ${hr(s.a,s.b)}</small>${z?`<small style="color:var(--act);font-weight:500">${z.st==='wait'?nm(z.to)+' לוקח, מחכה לאישור':'מחפש מחליף'}</small>`:''}</span>${z?`<button class="sm" id="cx${z.id}" data-act="cancel" data-v="${z.id}">לבטל</button>`:`<button class="sm" id="of${s.w}${s.key}" data-act="offer" data-v="${s.w}|${s.key}">לבקש</button>`}</div>`}).join('')||'<p class="mute" style="padding:18px 0">אין לך משמרות קרובות.</p>'}</section>${doneList(S.sw.filter(z=>DONE[z.st]&&(z.from===S.me||z.to===S.me)))}`}
+
+/* ---------- manager ---------- */
+const approvals=()=>S.sw.filter(z=>z.st==='wait').map(z=>{const[a,b]=span(z.w,z.key,S.w[z.w][z.key]),c=clash(both(z.to),a,b);return`<section class="card stack"><div><span class="sub">החלפה לאישור</span><h2 style="font-size:1.25rem">${nm(z.to)} במקום ${nm(z.from)}</h2><span class="sub">${swTxt(z)}</span>${c?`<span class="sub bad">${c.msg} ל${nm(z.to)}</span>`:''}</div><div class="row"><button class="go" id="ok${z.id}" data-act="ok" data-v="${z.id}" ${c?.hard?'disabled':''}>לאשר</button><button class="alt" id="no${z.id}" data-act="no" data-v="${z.id}">לא לאשר</button></div></section>`}).join('');
+function bossSwap(){const wt=S.sw.filter(z=>z.st==='wait').length,op=S.sw.filter(z=>z.st==='open');head=['החלפות',wt?plural(wt,'אחת מחכה לאישור','מחכות לאישור'):'אין מה לאשר כרגע'];
+  return`${approvals()}<h2>מחפשים מחליף</h2><section class="card list">${op.map(z=>`<div class="li">${tile(z.key[1])}<span class="f"><b>${nm(z.from)}</b><small>${swTxt(z)}</small></span><button class="sm" id="fd${z.id}" data-act="fill" data-v="${z.w}|${z.key}">לבחור מחליף</button></div>`).join('')||'<p class="mute" style="padding:18px 0">כרגע אף אחד לא מחפש מחליף.</p>'}</section>${doneList(S.sw.filter(z=>DONE[z.st]))}`}
+function bossHome(){
+  const t=now(),N=staff().length,n=staff().filter(i=>S.req[i]).length,o=S.w[1],ck=o?check(1):null,hol=ck?ck.holes.length:0,miss=ck?ck.miss.length+hol:0;head=['היי '+BOSS,BRAND];
+  const grp=x=>`<section class="card"><div class="row" style="justify-content:start">${tile(x.k)}<div style="flex:1"><h2>${x.on?'עכשיו במשמרת':'אחר כך, '+KN[x.k]}</h2><span class="sub">${hr(...KH[x.k])}</span></div></div><div class="ppl">${crew(x.w,x.d,x.k).map(q=>person(q,false)).join('')}${viaHtml(cover(x.w,x.d,x.k),x.k)}</div></section>`;
+  const list=[0,1].flatMap(w=>w&&!S.pub?[]:WD.flatMap((_,d)=>K.map(k=>{const b=(w*7+d)*24;return{w,d,k,a:b+KH[k][0],b:b+KH[k][1]}}))).filter(x=>x.b>t&&Object.keys(S.w[x.w]||{}).length).slice(0,2).map(x=>({...x,on:x.a<=t}));
+  const st=(i,done,cur,a,b,tab)=>`<button class="li" id="st${i}" data-act="next" data-v="${tab}"><span class="num ${done?'done':cur?'cur':''}">${done?ico('yes'):i}</span><span class="f"><b>${a}</b><small>${b}</small></span>${CH}</button>`;
+  const out=staff().filter(i=>!S.seen[i]),inv=out.length?`<section class="card row"><div><b>${out.length===N?'עוד אף עובד לא נכנס':plural(out.length,'עובד אחד עוד לא נכנס','עובדים עוד לא נכנסו')}</b><span class="sub">כל אחד נכנס עם סיסמה משלו</span></div><button class="sm ${out.length===N?'dark':''}" id="inv" data-act="links">לשלוח</button></section>`:'';
+  return approvals()+(out.length===N?inv:'')+
+  `<section class="card"><div class="row"><h2>השבוע הבא</h2><span class="mute">${range(1)}</span></div><div class="steps" style="margin:8px 0 12px">${st(1,n===N,!o,'לאסוף בקשות',`${n} מתוך ${N} הגישו`,'reqs')}${st(2,o&&!miss,o&&miss,'לבנות סידור',!o?'עוד לא נבנה':miss>hol?plural(miss-hol,'חסר עובד אחד','עובדים חסרים'):miss?plural(hol,'חסרות שעות במשמרת אחת','משמרות שחסרות בהן שעות'):'כל המשמרות מלאות','plan')}${st(3,S.pub,o&&!miss&&!S.pub,'לפרסם לצוות',S.pub?'פורסם':'עוד לא פורסם','plan')}</div>${!o?'<button class="go" id="bld" data-act="build">לבנות סידור</button>':S.pub?'<button class="alt" id="cpw" data-act="copyWeek">להעתיק לוואטסאפ</button>':'<button class="go" id="gop" data-act="next" data-v="plan">לעבור על הטיוטה</button>'}</section>${out.length===N?'':inv}${list.map(grp).join('')}`}
+V.plan=()=>{const w=S.week,o=S.w[w],n=staff().filter(i=>S.req[i]).length;head=['סידור עבודה',range(w)];
+  if(!o){dock='<button class="go" id="bld" data-act="build">לבנות סידור</button>';return weekSeg()+`<section class="card stack ctr"><h2>עוד אין סידור לשבוע הבא</h2><p class="mute">${n?plural(n,'עובד אחד הגיש','עובדים הגישו')+' בקשה.':'עוד אף אחד לא הגיש.'} מי שלא הגיש ישובץ לפי מה שעבד השבוע, ואפשר לשנות הכול.</p></section>`}
+  const c=check(w),li=r=>`<div class="li">${tile(r.s.k)}<span class="f"><b>${nm(r.i)}</b><small>${WD[r.s.d]}, ${KN[r.s.k]}</small></span></div>`,warn=c.rest.length+c.no.length;
+  head[1]+=c.miss.length?', '+plural(c.miss.length,'חסר עובד אחד','עובדים חסרים'):c.holes.length?', חסרות שעות':', הכול מלא';
+  if(w)dock=S.pub?'<button class="go" id="cpw" data-act="copyWeek">להעתיק לוואטסאפ</button><button class="alt" id="pub" data-act="pub" data-v="1">לטיוטה</button>':'<button class="go" id="pub" data-act="pub" data-v="1">לפרסם</button><button class="alt" id="bld" data-act="build">לבנות מחדש</button>';
+  else if(!S.pub0)dock='<button class="go" id="pub" data-act="pub" data-v="0">לפרסם לצוות</button>';
+  return weekSeg()+daySel(w,d=>c.miss.some(k=>+k[0]===d)||c.holes.some(h=>h.d===d)?'no':'')+dayCards(w,true)+
+  (warn?`<section class="card list">${c.no.length?`<details id="dno"><summary><span class="bad">${plural(c.no.length,'עובד אחד שובץ','עובדים שובצו')} כשלא יכולים</span></summary>${c.no.map(li).join('')}</details>`:''}${c.rest.length?`<details id="dre"><summary><span>${plural(c.rest.length,'פעם אחת','פעמים')} רק 8 שעות בין משמרות</span></summary>${c.rest.map(li).join('')}</details>`:''}</section>`:'')};
+V.askfor=()=>V.ask();
+V.reqs=()=>{const all=staff(),yes=all.filter(i=>S.req[i]),no=all.filter(i=>!S.req[i]),n=yes.length,N=all.length;head=['בקשות','שבוע '+range(1)];
+  const free=(d,k)=>yes.filter(i=>want(i,d+k)!==2).length;
+  return`<section class="card stack"><div class="row"><h2>${n} מתוך ${N} הגישו</h2>${no.length?'<button class="sm" id="rem" data-act="remind">תזכורת</button>':''}</div><div class="prog"><i style="width:${n/N*100}%"></i></div><label class="row">ההגשה פתוחה<input type="checkbox" role="switch" class="sw" id="opn" ${S.open?'checked':''}></label></section>
+${n?`<h2>הגישו</h2><section class="card list">${yes.map(i=>`<button class="li" id="rq${i}" data-act="req" data-v="${i}"><span class="f"><b>${nm(i)}</b><small>פתוח ל־${openN(S.req[i].c)} משמרות${S.req[i].note?'. יש הערה':''}</small></span>${CH}</button>`).join('')}</section>`:''}
+${no.length?`<h2>עוד לא הגישו</h2><section class="card pick">${no.map(i=>`<button id="rq${i}" data-act="req" data-v="${i}">${nm(i)}</button>`).join('')}</section>`:''}
+${n?`<h2>כמה יכולים בכל משמרת</h2><section class="card" style="padding:0">${table((d,k)=>{const f=free(d,k);return`<div class="c ${k} ${f+N-n<need(1,d,k)+2?'low':'on'}">${f}</div>`})}</section>`:''}`};
+let find='';
+const teamList=()=>{const w=S.week===1&&S.w[1]?1:0;return staff().filter(i=>S.people[i].n.includes(find.trim())).map(i=>{const p=S.people[i],L=shifts(i,w),c=K.map(k=>[L.filter(s=>s.k===k).length,KN[k]]).filter(x=>x[0]);return`<button class="li" id="ed${i}" data-act="edit" data-v="${i}"><span class="f"><b>${nm(i)}${p.lead?` <span class="mute" style="font-weight:400">${LEAD}</span>`:''}</b><small>${c.map(x=>x[0]+' '+x[1]).join(', ')||'בלי משמרות'}${S.seen[i]?'':'. עוד לא נכנס'}</small></span><b>${L.length}</b>${CH}</button>`}).join('')||'<p style="padding:18px 0">אין עובד בשם הזה.</p>'};
+V.team=()=>{const w=S.week===1&&S.w[1]?1:0;head=['צוות',plural(staff().length,'עובד אחד','עובדים')+', '+range(w)];dock=`<button class="go" id="addp" data-act="addP">להוסיף עובד</button>`;return`${S.w[1]?weekSeg():''}<input type="search" id="find" value="${esc(find)}" placeholder="חיפוש עובד" aria-label="חיפוש עובד"><section class="card list" id="tl">${teamList()}</section>`};
+
+/* ---------- frame ---------- */
+const TABS={w:[['home','בית','home'],['mine','המשמרות שלי','clock'],['sched','סידור','cal'],['ask','הגשה','send'],['swap','החלפות','swap']],b:[['home','בית','home'],['plan','סידור','cal'],['reqs','בקשות','in'],['swap','החלפות','swap'],['team','צוות','team']]};
+const ZN=['רגיל','גדול','ענק'];
+const swapN=()=>S.sw.filter(z=>S.role==='b'?z.st==='wait':z.st==='open'&&z.from!==S.me).length;
+const badges=()=>{const b=$('t-swap'),n=swapN();if(!b)return;b.querySelector('em')?.remove();if(n){const e=document.createElement('em');e.textContent=n;b.append(e)}};
+function render(top){
+  const f=document.activeElement?.id,r=S.role,open=[...document.querySelectorAll('#v details[open]')].map(x=>x.id),me=r==='b'?BOSS:S.people[S.me].n;
+  if(!TABS[r].some(t=>t[0]===S.tab[r])&&!(r==='b'&&S.tab.b==='askfor'&&S.people[S.forp]))S.tab[r]='home';const tab=S.tab[r];
+  document.documentElement.dataset.z=S.z||0;
+  $('who').textContent=me[0]||'';$('who').setAttribute('aria-label','החשבון של '+me+' והגדרות');
+  dock='';$('v').innerHTML=V[tab]();$('dock').innerHTML=dock;$('ht').textContent=head[0];$('hs').textContent=head[1];
+  open.forEach(i=>$(i)&&($(i).open=true));
+  const badge={swap:swapN()};
+  $('nav').innerHTML=TABS[r].map(([id,l,i])=>`<button id="t-${id}" data-act="tab" data-v="${id}" ${(tab==='askfor'?'reqs':tab)===id?'aria-current="page"':''}>${ico(i)}${l}${badge[id]?`<em>${badge[id]}</em>`:''}</button>`).join('');
+  askStat();
+  if(top){scrollTo(0,0);$('v').classList.remove('in');void $('v').offsetWidth;$('v').classList.add('in')}else{$('v').classList.remove('in');if(f)$(f)?.focus({preventScroll:true})}
+}
+const sheet=(title,h,sub,icon)=>{$('dlg').innerHTML=`<div><div class="grab"></div><div class="shead">${icon||''}<div><h2 id="dh">${title}</h2>${sub?`<span class="sub">${sub}</span>`:''}</div><button class="x0" id="dc" data-act="close" aria-label="לסגור">${ico('no')}</button></div>${h}</div>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const shut=()=>{if($('dlg').open)$('dlg').close()};
+let tm;
+function toast(msg,canUndo){const t=$('toast');t.innerHTML=`<span>${msg}</span>${canUndo?'<button id="undo" data-act="undo">לבטל</button>':''}`;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,6000)}
+const hush=()=>{$('toast').hidden=true};
+function act(fn,msg,top){fn();save();render(top)}
+const sw=id=>S.sw.find(z=>z.id===+id);
+function grab(t){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;top:0;opacity:0';($('dlg').open?$('dlg'):document.body).append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}
+async function copy(t,msg){let ok=grab(t);if(!ok)try{await navigator.clipboard.writeText(t);ok=true}catch{}if(ok){shut();toast(msg)}else{sheet('להעתיק את הטקסט',`<textarea id="cp" rows="9" readonly>${esc(t)}</textarea><p class="mute">לחיצה ארוכה על הטקסט, ואז "העתקה".</p>`);$('cp').select()}}
+/* sign-in details, only on Ruth's screen */
+const inviteText=i=>`היי ${S.people[i].n}, זה סידור העבודה שלנו. רואים בו את המשמרות, מגישים בקשות ומבקשים מחליף.\n${S.url||'(כאן יופיע הקישור לאפליקציה)'}\nשם: ${S.people[i].n}\nסיסמה: ${S.codes[i]}\nהסיסמה אישית, לא להעביר אותה הלאה.`;
+const waHref=i=>'https://wa.me/?text='+encodeURIComponent(inviteText(i));
+const needUrl=()=>!S.url&&!window.DEMO;
+const inviteBtns=i=>needUrl()?'<button class="go" id="seturl" data-act="urlSheet">להגדיר את כתובת האפליקציה</button>':S.codes[i]?`<div class="ppl" style="margin:0"><div><small>שם</small>${nm(i)}</div><div><small>סיסמה</small><bdi id="cd">${S.codes[i]}</bdi></div></div><a class="go" id="wa${i}" target="_blank" rel="noopener" href="${esc(waHref(i))}">לשלוח בוואטסאפ</a><button class="alt" id="cl" data-act="cpLink" data-v="${i}">להעתיק</button>`:'';
+const plain=hh;
+const weekText=()=>`סידור עבודה, ${SITE}, ${range(1)}\n`+WD.map((x,d)=>`\nיום ${x} ${dm(1,d)}\n`+K.map(k=>`${KN[k]}: `+crew(1,d,k).map(c=>c.s?S.people[c.s.p].n+(c.lead?' ('+LEAD+')':'')+(c.s.h?` ${plain(c.s.h[0])}-${plain(c.s.h[1])}`:''):'חסר').join(', ')).join('\n')).join('\n');
+const reqSheet=i=>{const r=S.req[i];if(r)sheet(nm(i),`${r.note?`<p style="background:var(--bg);border-radius:16px;padding:14px 16px">${esc(r.note)}</p>`:''}<div style="margin:0 -12px">${reqTable(r.c)}</div>${S.role==='b'?`<button class="alt" id="fr" data-act="askFor" data-v="${i}">לשנות את ההגשה</button>`:''}`,`פתוח ל־${openN(r.c)} משמרות`);else sheet(nm(i),`<button class="go" id="fr" data-act="askFor" data-v="${i}">למלא בשבילו</button><button class="alt" id="rem2" data-act="remind">להעתיק תזכורת</button>`,'עוד לא הגיש לשבוע הבא')};
+const meSheet=()=>{const b=S.role==='b';sheet(b?BOSS:nm(S.me),`${b?'':`<div class="list"><button class="li" id="mpay" data-act="paySheet">${ico('clock')}<span class="f"><b>שעות ושכר</b><small>${payLine()}</small></span>${CH}</button></div>`}<div><b>גודל הטקסט</b><div class="seg" style="margin-top:8px" role="group" aria-label="גודל הטקסט">${ZN.map((z,i)=>`<button id="z${i}" data-act="zoom" data-v="${i}" aria-pressed="${(S.z||0)===i}" style="font-size:${15+i*3}px">${z}</button>`).join('')}</div></div>${b?`<div class="list"><button class="li" id="mlinks" data-act="links">${ico('team')}<span class="f"><b>סיסמאות של העובדים</b><small>לראות, לשלוח או להחליף</small></span>${CH}</button><button class="li" id="mown" data-act="myLink">${ico('home')}<span class="f"><b>הסיסמה שלי</b><small>לראות או להחליף</small></span>${CH}</button></div>`:''}<p class="sub">כדי לחזור לכאן בקלות, מוסיפים את הדף הזה למסך הבית של הטלפון.</p><button class="alt" id="out" data-act="out">לצאת</button><p class="sub">כלי פנימי של הצוות, לא אפליקציה רשמית של החברה.</p>`,b?'אחראית, '+BRAND:BRAND)};
+const A={
+  me:meSheet,
+  zoom(v){go('zoom',{v:+v});meSheet()},
+  paySheet(){sheet('שעות ושכר',`<div class="list">${shifts(S.me,0).map(s=>`<div class="li">${tile(s.k)}<span class="f"><b>${WD[s.d]}</b><small>${s.b-s.a} שעות</small></span><b data-pay="${s.key}">${S.pay.r?nis(shPay(s)):''}</b></div>`).join('')||'<p>אין משמרות השבוע.</p>'}</div><label class="f">כמה שקלים לשעה<input type="number" inputmode="decimal" min="0" id="p-r" value="${S.pay.r||''}"></label><div class="row"><label class="f">שישי, אחוז<input type="number" inputmode="numeric" min="0" id="p-f" value="${S.pay.f}"></label><label class="f">שבת, אחוז<input type="number" inputmode="numeric" min="0" id="p-s" value="${S.pay.s}"></label></div><p class="sub">בלי שעות נוספות ותוספות אחרות. הסכום נשמר רק בטלפון שלך, ורות לא רואה אותו.</p>`,`<span id="pline">${payLine()}</span>`)},
+  tab(v){hush();act(()=>{S.tab[S.role]=v},'',true)},next(v){hush();act(()=>{S.tab.b=v;S.week=1},'',true)},
+  week:v=>act(()=>S.week=+v),day:v=>act(()=>S.day=+v),
+  undo(){hush();go('undo',{},'הפעולה בוטלה',{rev:undoRev})},
+  shift(v){const[w,key]=v.split('|'),s=shifts(S.me,+w).find(s=>s.key===key);if(!s)return;const z=swOf(s),m=mates(s);
+    sheet(`${dayWord(s.w,s.d)}, ${KN[s.k]}`,`<div><b>${m.length?'איתך במשמרת':'אין עוד עובדים במשמרת'}</b><div class="ppl" style="margin-top:8px">${s.pos.lead?`<div class="me"><span>אתה</span><small>${LEAD}</small></div>`:''}${m.map(c=>person(c,false)).join('')}</div></div>${s.a>now()?z?`<p>${z.st==='wait'?`${nm(z.to)} רוצה לקחת. מחכה לאישור של רות.`:'הצוות רואה שאתה מחפש מחליף.'}</p><button class="alt" id="cx" data-act="cancel" data-v="${z.id}">כבר לא צריך מחליף</button>`:`<button class="go" id="ofs" data-act="offer" data-v="${v}">לבקש מחליף</button>`:''}`,`${dm(s.w,s.d)}, ${hr(s.a,s.b)}`,tile(s.k))},
+  cell(v){const D=draft();D.c[v]=D.c[v]===2?0:2;paint(v);askStat();save()},
+  dayoff(v){const D=draft(),off=K.every(k=>D.c[v+k]===2);K.forEach(k=>{D.c[v+k]=off?0:2;paint(v+k)});askStat();save()},
+  send(){const i=subj(),r=clone(draft()),clear=()=>{if(S.draft[i]&&same(S.draft[i],S.req[i]))delete S.draft[i];save()};
+    if(S.role==='b'){const n=nm(i);if(go('submitFor',{i,r},'הוגש בשביל '+n,{done:clear}))act(()=>S.tab.b='reqs','',true);return}
+    go('submit',{r},'',{done(){clear();sheet('הבקשה נשלחה',`<div class="tick">${ico('yes')}</div><p class="ctr">רות רואה אותה עכשיו.<br>אפשר לשנות ולהגיש שוב כל עוד ההגשה פתוחה.</p><button class="go" id="cok" data-act="close">סגור</button>`)}})},
+  copyWeek(){copy(weekText(),'הסידור הועתק. עכשיו מדביקים בוואטסאפ')},
+  req:i=>reqSheet(+i),
+  offer(v){const[w,key]=v.split('|');shut();go('offer',{w:+w,key},'הצוות רואה שאתה מחפש מחליף')},
+  take(v){go('take',{id:+v},'מחכה לאישור של רות')},
+  cancel(v){shut();if(+v>1e9)return toast('רגע, עוד שומר');go('cancel',{id:+v},'הבקשה בוטלה')},
+  ok(v){go('approve',{id:+v},'אושר, הסידור עודכן')},
+  no(v){go('reject',{id:+v},'לא אושר')},
+  build(){hush();const b=build();S.week=1;S.day=0;S.tab.b='plan';go('roster',{a:b.out},'הטיוטה מוכנה',{top:true})},
+  pub(v){const w=+v,on=w?!S.pub:!S.pub0;go('pub',{w,v:on},on?'פורסם. העובדים רואים את הסידור':'הסידור חזר לטיוטה, העובדים לא רואים אותו')},
+  remind(){copy(`היי, עוד לא קיבלתי ממך בקשת משמרות לשבוע ${range(1)}. אשמח שתשלח היום.`,'התזכורת הועתקה. עכשיו מדביקים בוואטסאפ')},
+  edit(i){const p=S.people[i];sheet('פרטי עובד',`<label class="f">שם<input type="text" id="nme" value="${esc(p.n)}" maxlength="24"></label><p class="sub">זה גם השם שבו הוא נכנס.</p><p class="sub bad" id="newe" role="alert" hidden></p><label class="row">יכול להיות ${LEAD}<input type="checkbox" role="switch" class="sw" id="lde" ${p.lead?'checked':''}></label><button class="go" id="edok" data-act="saveE" data-v="${i}">לשמור</button><button class="alt" id="lnk" data-act="link" data-v="${i}">שם כניסה וסיסמה</button><button class="alt" id="drop" data-act="dropP" data-v="${i}">להסיר מהצוות</button>`,S.seen[i]?'כבר נכנס לאפליקציה':'עוד לא נכנס לאפליקציה')},
+  saveE(i){i=+i;const n=$('nme').value.trim(),lead=$('lde').checked,p=S.people[i],e=$('newe'),bad=!n?'צריך לכתוב שם':staff().some(j=>j!==i&&S.people[j].n===n)?`כבר יש ${n} בצוות`:'';e.textContent=bad;e.hidden=!bad;if(bad)return;shut();if(n!==p.n||lead!==p.lead)go('editPerson',{i,n,lead},'נשמר')},
+  link(i){sheet('הכניסה של '+nm(i),`<p>${S.seen[i]?'כבר נכנס לאפליקציה.':'עוד לא נכנס לאפליקציה.'}</p>${inviteBtns(i)}<button class="alt" id="nl" data-act="newCode" data-v="${i}">ליצור סיסמה חדשה</button>`)},
+  links(){if(needUrl())return A.urlSheet();const out=staff().filter(i=>!S.seen[i]),inn=staff().filter(i=>S.seen[i]),li=i=>`<button class="li" id="iv${i}" data-act="link" data-v="${i}"><span class="f"><b>${nm(i)}</b></span><bdi>${S.codes[i]||''}</bdi>${CH}</button>`;
+    sheet('שמות וסיסמאות',`<p>לוחצים על שם כדי לשלוח לו את פרטי הכניסה.</p>${out.length?`<div><h2>עוד לא נכנסו</h2><div class="list">${out.map(li).join('')}</div></div>`:''}${inn.length?`<div><h2>כבר נכנסו</h2><div class="list">${inn.map(li).join('')}</div></div>`:''}`)},
+  cpLink(i){copy(inviteText(i),'הועתק. עכשיו מדביקים בוואטסאפ')},
+  newCode(i){i=+i;go('newCode',{i},'הסיסמה הוחלפה',{done(){A.link(i)}})},
+  myLink(){sheet('הסיסמה שלי',`<div class="ppl" style="margin:0"><div><small>שם</small>${BOSS}</div><div><small>סיסמה</small><bdi id="cd">${S.codes.b}</bdi></div></div><p>מי שנכנס עם הסיסמה הזאת יכול לשנות הכול. סיסמה חדשה תנתק כל טלפון אחר שנכנס איתה.</p><button class="alt" id="nm" data-act="newMine">להחליף סיסמה</button>`)},
+  newMine(){go('newCode',{i:'b'},'הסיסמה הוחלפה',{done(){disk.set('sidur-key',KEY);A.myLink()}})},
+  urlSheet(){sheet('כתובת האפליקציה',`<label class="f">מדביקים את הכתובת שנגמרת ב־exec<input type="text" id="urli" dir="ltr" inputmode="url" value="${esc(S.url||'')}"></label><button class="go" id="urls" data-act="saveUrl">לשמור</button>`)},
+  saveUrl(){const v=$('urli').value.trim().split('?')[0];if(go('url',{v},'נשמר'))A.links()},
+  out(){if(Q.length)return toast('רגע, עוד שומר');front()},
+  pick(key){const w=S.week,[a,b]=span(w,key,S.w[w][key]),cur=S.w[w][key]?.p,pos=posOf(key),any=Object.keys(S.req).length,h=S.w[w][key]?.h||pos.f&&fixOf(w,key.slice(0,2))||KH[key[1]],nn=need(w,+key[0],key[1]);
+    const L=staff().map(i=>{const p=S.people[i],c=clash(both(i,{w,key}),a,b),q=w?want(i,key):0,tags=[];let r=0;
+      if(q===2){tags.push('ביקש לא לעבוד אז');r+=30}if(pos.lead&&!p.lead){tags.push('לא '+LEAD);r+=20}if(c){tags.push(c.msg);r+=c.hard?50:4}if(w&&any&&!S.req[i]){tags.push('לא הגיש');r+=1}
+      const n=shifts(i,w).length;return{i,r:r+n*.1,tags,n,dis:c?.hard}}).filter(x=>x.i!==cur).sort((x,y)=>x.r-y.r);
+    const ok=L.filter(x=>!x.dis),no=L.filter(x=>x.dis);
+    sheet(cur!=null?'מי במקום '+nm(cur)+'?':'מי יעבוד?',`<div class="list">${ok.map(x=>`<button class="li" id="pk${x.i}" data-act="set" data-v="${key}|${x.i}"><span class="f"><b>${nm(x.i)}</b><small>${x.tags.join(', ')||'פנוי'}</small></span><span class="mute">${x.n?plural(x.n,'משמרת אחת','משמרות'):'בלי משמרות'}</span></button>`).join('')||'<p>אין עובד פנוי למשמרת הזאת.</p>'}</div>${no.length?`<p class="sub">לא פנויים: ${no.map(x=>nm(x.i)).join(', ')}</p>`:''}${cur!=null?`<div class="row"><b>שעות של ${nm(cur)}</b><span class="row" style="gap:6px" dir="ltr">${hSel('h0',key,h[0],KH[key[1]][0]-MORE,KH[key[1]][1]-1)}–${hSel('h1',key,h[1],KH[key[1]][0]+1,KH[key[1]][1]+MORE)}</span></div><button class="alt" id="pk-" data-act="set" data-v="${key}|">${pos.x?'להוריד מהמשמרת':'להשאיר בלי עובד'}</button>`:''}${pos.f?`<button class="alt" id="rmf" data-act="rmFix" data-v="${key.slice(0,2)}">להוריד את המשמרת הזאת</button>`:cur==null&&!pos.lead&&!pos.x&&!fixOf(w,key.slice(0,2))?`<button class="alt" id="mkf" data-act="mkFix" data-v="${key}">זו משמרת נפרדת עם שעות אחרות</button>`:''}${!pos.lead&&!pos.x&&!pos.f&&nn>1?`<button class="alt" id="rms" data-act="rmSlot" data-v="${key}">להוריד את המקום הזה</button>`:''}`,`${WD[key[0]]}, ${KN[key[1]]}${pos.lead?', צריך '+LEAD:pos.f?', משמרת נפרדת':''}`,tile(key[1]))},
+  fill(v){const[w,key]=v.split('|');S.week=+w;A.pick(key)},
+  askFor(i){shut();hush();act(()=>{S.forp=+i;S.tab.b='askfor'},'',true)},
+  addSlot(v){const w=S.week,n=need(w,+v[0],v[1]),sp=cover(w,+v[0],v[1]).spare[0];if(sp)return A.pick(sp);if(go('addSlot',{w,v}))A.pick(v+POS[n].id)},
+  /* fill missing hours: someone of the shift before stays, someone of the next one comes early, or another worker */
+  hole(v){let[w,d,k,x,y]=v.split('|');w=+w;d=+d;x=+x;y=+y;const A0=(w*7+d)*24,E=entries(),near=[],free=XP.map(q=>d+k+q).find(q=>!S.w[w]?.[q]);
+    E.forEach(e=>{const o=(e.w*7+ +e.key[0])*24,H=KH[e.key[1]],a=e.a-o,b=e.b-o;let h=null;if(e.b===A0+x)h=[a,b+y-x];else if(e.a===A0+y)h=[a-(y-x),b];if(!h||h[0]<H[0]-MORE||h[1]>H[1]+MORE)return;
+      const c=clash(both(e.p,{w:e.w,key:e.key}),o+h[0],o+h[1]);if(c?.hard)return;near.push({e,h,t:h[1]>b?`יישאר עד ${hh(y)}`:`יתחיל ב־${hh(x)}`,s:`${KN[e.key[1]]}, ${hr(a,b)}`,c})});
+    const L=free?staff().map(i=>({i,c:clash(both(i),A0+x,A0+y),n:shifts(i,w).length,q:w&&want(i,d+k)===2})).filter(z=>!z.c?.hard&&!z.q).sort((p,q)=>p.n-q.n):[];
+    sheet('מי משלים?',`${near.length?`<div><h2>להאריך משמרת</h2><div class="list">${near.map((z,i)=>`<button class="li" id="nr${i}" data-act="ext" data-v="${z.e.w}|${z.e.key}|${z.h.join('|')}"><span class="f"><b>${nm(z.e.p)} ${z.t}</b><small>${z.s}</small>${z.c?`<small>${z.c.msg}</small>`:''}</span>${CH}</button>`).join('')}</div></div>`:''}${L.length?`<div><h2>להביא עובד רק לשעות האלה</h2><div class="list">${L.map(z=>`<button class="li" id="hw${z.i}" data-act="setH" data-v="${w}|${free}|${z.i}|${x}|${y}"><span class="f"><b>${nm(z.i)}</b>${z.c?`<small>${z.c.msg}</small>`:''}</span><span class="mute">${z.n?plural(z.n,'משמרת אחת','משמרות'):'בלי משמרות'}</span></button>`).join('')}</div></div>`:''}${near.length+L.length?'':'<p>אין מי שפנוי לשעות האלה.</p>'}`,`${WD[d]}, ${hr(x,y)}`,tile(k))},
+  ext(v){const[w,key,a,b]=v.split('|');shut();go('hours',{w:+w,key,h:[+a,+b]},'השעות עודכנו')},
+  setH(v){const[w,key,p,a,b]=v.split('|');shut();go('set',{w:+w,key,p:+p,h:[+a,+b]},'השיבוץ עודכן')},
+  rmFix(v){shut();go('fix',{w:S.week,v},'המשמרת הוסרה')},
+  mkFix(key){const w=S.week,v=key.slice(0,2),n=need(w,+v[0],v[1]);shut();if(n>1)go('rmSlot',{w,key});if(go('fix',{w,v,h:v[1]==='m'?[6.5,18.5]:KH[v[1]]}))A.pick(v+'h')},
+  rmSlot(key){shut();go('rmSlot',{w:S.week,key},'המקום הוסר')},
+  addP(){sheet('עובד חדש',`<label class="f">שם<input type="text" id="newn" maxlength="24" autocomplete="off" placeholder="שם פרטי"></label><p class="sub bad" id="newe" role="alert" hidden></p><label class="row">יכול להיות ${LEAD}<input type="checkbox" role="switch" class="sw" id="newl"></label><button class="go" id="newgo" data-act="saveP">להוסיף לצוות</button>`);$('newn').focus()},
+  saveP(){const n=$('newn').value.trim(),e=$('newe'),bad=!n?'צריך לכתוב שם':staff().some(i=>S.people[i].n===n)?`כבר יש ${n} בצוות. אפשר להוסיף אות, למשל ${n} ר.`:'';e.textContent=bad;e.hidden=!bad;if(bad)return $('newn').focus();
+    const lead=$('newl').checked;shut();find='';go('addPerson',{n,lead},'',{done(){const i=S.people.findIndex(p=>!p.off&&p.n===n);sheet(esc(n)+' בצוות',`<p>אלה פרטי הכניסה שלו.</p>${inviteBtns(i)}`)}})},
+  dropP(i){i=+i;const t=now(),L=both(i).filter(s=>s.a>t);sheet(`להסיר את ${nm(i)}?`,`<p>${L.length?`${plural(L.length,'משמרת קרובה אחת תישאר','משמרות קרובות יישארו')} בלי עובד, ותצטרכי לבחור מחליף.`:'אין לו משמרות קרובות.'}</p><button class="go" id="dropy" data-act="dropY" data-v="${i}">להסיר מהצוות</button><button class="alt" id="dropn" data-act="close">לבטל</button>`)},
+  dropY(i){i=+i;const n=nm(i);shut();go('dropPerson',{i},n+' הוסר מהצוות')},
+  close:shut,
+  set(v){const[key,i]=v.split('|');shut();go('set',{w:S.week,key,p:i===''?null:+i},'השיבוץ עודכן')}
+};
+function paint(v){const on=draft().c[v]!==2,e=$('c'+v);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.innerHTML=ico(on?'yes':'no')}
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return shut();const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.v)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='note'){draft().note=t.value;askStat();save()}else if(t.id==='find'){find=t.value;$('tl').innerHTML=teamList()}else if(t.id.startsWith('p-')){S.pay[t.id[2]]=Math.max(0,+t.value||0);$('pline').textContent=payLine();shifts(S.me,0).forEach(s=>{const e=document.querySelector(`[data-pay="${s.key}"]`);if(e)e.textContent=S.pay.r?nis(shPay(s)):''});save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.h){const key=t.dataset.h,a=+$('h0').value,b=+$('h1').value;if(b>a)go('hours',{w:S.week,key,h:[a,b]});A.pick(key)}else if(t.id==='opn')go('open',{v:t.checked},t.checked?'ההגשה פתוחה':'ההגשה נסגרה')});
+/* swipe: sideways between days, down to close a sheet */
+let tx=0,ty=0;const mark=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY};
+$('v').addEventListener('touchstart',mark,{passive:true});$('dlg').addEventListener('touchstart',mark,{passive:true});
+$('v').addEventListener('touchend',e=>{if(!/sched|plan/.test(S.tab[S.role]))return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)<70||Math.abs(y)>45)return;const n=S.week*7+S.day+(x>0?1:-1);if(n>=0&&n<14)act(()=>{S.week=n/7|0;S.day=n%7})},{passive:true});
+$('dlg').addEventListener('touchend',e=>{if($('dlg').scrollTop<=0&&e.changedTouches[0].clientY-ty>90)shut()},{passive:true});
+document.addEventListener('visibilitychange',poll);addEventListener('focus',poll);setInterval(poll,25e3);
+setInterval(()=>{if(srv&&S.tab[S.role]==='home'&&!document.hidden&&!$('dlg').open)render()},6e4);
+$('lf').addEventListener('submit',e=>{e.preventDefault();enter()});$('ls').addEventListener('click',()=>{const c=$('lc'),on=c.type==='password';c.type=on?'text':'password';$('ls').textContent=on?'להסתיר סיסמה':'להציג סיסמה'});
+$('lt').addEventListener('click',e=>{if(e.target.id==='dreset'){DEMO.reset();return front('ההדגמה התחילה מחדש.')}const b=e.target.closest('[data-fill]');if(!b)return;[$('ln').value,$('lc').value]=b.dataset.fill.split('|');enter()});
+boot();
+}
+</script>
+</body>
+</html>
