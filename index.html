@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="סידור עבודה">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d4a8f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1d4a8f"><meta property="og:type" content="website"><meta property="og:title" content="סידור עבודה"><meta property="og:description" content="המשמרות, הבקשות וההחלפות במקום אחד"><meta property="og:url" content="https://itayeng2004-sys.github.io/sidur/"><meta property="og:image" content="https://itayeng2004-sys.github.io/sidur/icon-512.png"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <title>סידור עבודה</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
@@ -121,7 +121,7 @@ dialog .list{padding:0}.pick{display:grid;grid-template-columns:repeat(3,minmax(
 </style>
 </head>
 <body>
-<section id="login" dir="rtl"><form class="card" id="lf"><h1>סידור עבודה</h1><p class="mute" id="lm">נכנסים עם השם והסיסמה שקיבלת.</p><div id="lx" hidden><label class="f">שם<input type="text" id="ln" name="username" autocomplete="username" maxlength="30"></label><label class="f">סיסמה<input type="password" id="lc" name="password" autocomplete="current-password" inputmode="numeric" maxlength="12"></label><button class="sm" type="button" id="ls">להציג סיסמה</button><p class="sub bad" id="le" role="alert"></p><button class="go" id="lg">להיכנס</button><div id="lt"></div></div></form></section>
+<section id="login" dir="rtl"><form class="card" id="lf"><h1>סידור עבודה</h1><p class="mute" id="lm">נכנסים עם השם והסיסמה שקיבלת.</p><div id="lx" hidden><label class="f">שם<input type="text" id="ln" name="username" autocomplete="username" maxlength="30"></label><label class="f">סיסמה<input type="password" id="lc" name="password" autocomplete="current-password" inputmode="numeric" maxlength="12"></label><button class="sm" type="button" id="ls">להציג סיסמה</button><p class="sub bad" id="le" role="alert"></p><button class="go" id="lg">להיכנס</button><div id="lt"></div></div><button type="button" class="alt" id="li" data-act="install" hidden>להוסיף לטלפון כאפליקציה</button></form></section>
 <div id="app" dir="rtl" hidden>
 <header><img id="logo" alt="הלוגו"><div><h1 id="ht">סידור משמרות</h1><p><span id="hs"></span><span id="sync" role="status" hidden></span><span id="dm" hidden>הדגמה</span></p></div><button id="who" data-act="me" aria-haspopup="dialog"></button></header>
 <main id="v"></main>
@@ -324,9 +324,13 @@ function begin(r){KEY=r.key||KEY;srv=r.v;Q=[];fails=0;busy=false;BOSS=r.x.boss;B
   Object.assign(S,{ws:'',draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},forp:null});sync();S.day=TD()%7;S.week=TD()>6?1:0;find='';
   try{const o=JSON.parse(disk.get(LS));if(o){if(o.ws===S.ws)S.draft=o.draft||{};if(o.pay)S.pay=o.pay}}catch{}
   $('login').hidden=true;$('app').hidden=false;$('dm').hidden=!window.DEMO;hush();render(true);if(S.hello)go('hi',{})}
-function front(msg){srv=null;Q=[];KEY='';disk.set('sidur-key',null);shut();$('app').hidden=true;$('login').hidden=false;$('lx').hidden=false;$('lm').textContent=msg||'נכנסים עם השם והסיסמה שקיבלת.';$('lc').value='';$('le').textContent='';document.documentElement.dataset.z=0;scrollTo(0,0);
+function front(msg){srv=null;Q=[];KEY='';disk.set('sidur-key',null);shut();$('app').hidden=true;$('login').hidden=false;$('lx').hidden=false;$('lm').textContent=msg||'נכנסים עם השם והסיסמה שקיבלת.';showInst();$('lc').value='';$('le').textContent='';document.documentElement.dataset.z=0;scrollTo(0,0);
   if(window.DEMO)$('lt').innerHTML=`<details><summary>רשימת הסיסמאות, רק בהדגמה</summary><p class="sub">לוחצים על שם כדי להיכנס בתור אותו אדם.</p>${DEMO.list().map(([n,c])=>`<button type="button" class="li" data-fill="${esc(n)}|${c}"><span class="f"><b>${esc(n)}</b></span><bdi>${c}</bdi></button>`).join('')}<button type="button" class="alt" id="dreset">להתחיל את ההדגמה מחדש</button></details>`}
 const bye=()=>front('צריך להיכנס מחדש. אם הסיסמה לא עובדת, מבקשים חדשה מרות.');
+/* a link that becomes an app: an icon on the home screen, without the browser around it */
+let inst=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,canInst=()=>!window.DEMO&&!isApp()&&(!!inst||ios||/Android/.test(navigator.userAgent));
+const showInst=()=>{$('li').hidden=!canInst()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;showInst()});addEventListener('appinstalled',()=>{inst=null;$('li').hidden=true;shut()});
 async function enter(){const b=$('lg'),e=$('le');if(b.disabled)return;if(!$('ln').value.trim()||!$('lc').value.trim()){e.textContent='צריך למלא שם וסיסמה';return}
   b.disabled=true;b.textContent='רגע...';e.textContent='';let r;try{r=await call({op:'login',name:$('ln').value,code:$('lc').value})}catch{}b.disabled=false;b.textContent='להיכנס';
   if(!r||r.again)e.textContent='אין חיבור. כדאי לנסות שוב';else if(r.err)e.textContent=r.err;else{document.activeElement?.blur();begin(r)}}
@@ -511,7 +515,7 @@ const inviteBtns=i=>needUrl()?'<button class="go" id="seturl" data-act="urlSheet
 const plain=hh;
 const weekText=()=>`סידור עבודה, ${SITE}, ${range(1)}\n`+WD.map((x,d)=>`\nיום ${x} ${dm(1,d)}\n`+K.map(k=>`${KN[k]}: `+crew(1,d,k).map(c=>c.s?S.people[c.s.p].n+(c.lead?' ('+LEAD+')':'')+(c.s.h?` ${plain(c.s.h[0])}-${plain(c.s.h[1])}`:''):'חסר').join(', ')).join('\n')).join('\n');
 const reqSheet=i=>{const r=S.req[i];if(r)sheet(nm(i),`${r.note?`<p style="background:var(--bg);border-radius:16px;padding:14px 16px">${esc(r.note)}</p>`:''}<div style="margin:0 -12px">${reqTable(r.c)}</div>${S.role==='b'?`<button class="alt" id="fr" data-act="askFor" data-v="${i}">לשנות את ההגשה</button>`:''}`,`פתוח ל־${openN(r.c)} משמרות`);else sheet(nm(i),`<button class="go" id="fr" data-act="askFor" data-v="${i}">למלא בשבילו</button><button class="alt" id="rem2" data-act="remind">להעתיק תזכורת</button>`,'עוד לא הגיש לשבוע הבא')};
-const meSheet=()=>{const b=S.role==='b';sheet(b?BOSS:nm(S.me),`${b?'':`<div class="list"><button class="li" id="mpay" data-act="paySheet">${ico('clock')}<span class="f"><b>שעות ושכר</b><small>${payLine()}</small></span>${CH}</button></div>`}<div><b>גודל הטקסט</b><div class="seg" style="margin-top:8px" role="group" aria-label="גודל הטקסט">${ZN.map((z,i)=>`<button id="z${i}" data-act="zoom" data-v="${i}" aria-pressed="${(S.z||0)===i}" style="font-size:${15+i*3}px">${z}</button>`).join('')}</div></div>${b?`<div class="list"><button class="li" id="mlinks" data-act="links">${ico('team')}<span class="f"><b>סיסמאות של העובדים</b><small>לראות, לשלוח או להחליף</small></span>${CH}</button><button class="li" id="mown" data-act="myLink">${ico('home')}<span class="f"><b>הסיסמה שלי</b><small>לראות או להחליף</small></span>${CH}</button></div>`:''}<p class="sub">כדי לחזור לכאן בקלות, מוסיפים את הדף הזה למסך הבית של הטלפון.</p><button class="alt" id="out" data-act="out">לצאת</button><p class="sub">כלי פנימי של הצוות, לא אפליקציה רשמית של החברה.</p>`,b?'אחראית, '+BRAND:BRAND)};
+const meSheet=()=>{const b=S.role==='b';sheet(b?BOSS:nm(S.me),`${b?'':`<div class="list"><button class="li" id="mpay" data-act="paySheet">${ico('clock')}<span class="f"><b>שעות ושכר</b><small>${payLine()}</small></span>${CH}</button></div>`}<div><b>גודל הטקסט</b><div class="seg" style="margin-top:8px" role="group" aria-label="גודל הטקסט">${ZN.map((z,i)=>`<button id="z${i}" data-act="zoom" data-v="${i}" aria-pressed="${(S.z||0)===i}" style="font-size:${15+i*3}px">${z}</button>`).join('')}</div></div>${b?`<div class="list"><button class="li" id="mlinks" data-act="links">${ico('team')}<span class="f"><b>סיסמאות של העובדים</b><small>לראות, לשלוח או להחליף</small></span>${CH}</button><button class="li" id="mown" data-act="myLink">${ico('home')}<span class="f"><b>הסיסמה שלי</b><small>לראות או להחליף</small></span>${CH}</button></div>`:''}${canInst()?`<button class="alt" id="ins" data-act="install">להוסיף לטלפון כאפליקציה</button>`:''}<button class="alt" id="out" data-act="out">לצאת</button><p class="sub">כלי פנימי של הצוות, לא אפליקציה רשמית של החברה.</p>`,b?'אחראית, '+BRAND:BRAND)};
 const A={
   me:meSheet,
   zoom(v){go('zoom',{v:+v});meSheet()},
@@ -547,6 +551,9 @@ const A={
   newMine(){go('newCode',{i:'b'},'הסיסמה הוחלפה',{done(){disk.set('sidur-key',KEY);A.myLink()}})},
   urlSheet(){sheet('כתובת האפליקציה',`<label class="f">מדביקים את הכתובת שנגמרת ב־exec<input type="text" id="urli" dir="ltr" inputmode="url" value="${esc(S.url||'')}"></label><button class="go" id="urls" data-act="saveUrl">לשמור</button>`)},
   saveUrl(){const v=$('urli').value.trim().split('?')[0];if(go('url',{v},'נשמר'))A.links()},
+  async install(){if(inst){const p=inst;inst=null;p.prompt();try{await p.userChoice}catch{}return showInst()}
+    const L=ios?['לוחצים על כפתור השיתוף של הדפדפן, הריבוע עם החץ למעלה','גוללים ובוחרים "הוספה למסך הבית"','לוחצים "הוספה"']:['לוחצים על שלוש הנקודות בפינה של הדפדפן','בוחרים "הוספה למסך הבית" או "התקנת האפליקציה"','מאשרים'];
+    sheet('להוסיף לטלפון',`<div class="steps">${L.map((t,i)=>`<div class="li"><span class="num cur">${i+1}</span><span class="f">${t}</span></div>`).join('')}</div><p class="sub">האייקון יופיע ליד שאר האפליקציות. בפעם הראשונה נכנסים שם עם השם והסיסמה.</p><button class="go" id="iok" data-act="close">הבנתי</button>`)},
   out(){if(Q.length)return toast('רגע, עוד שומר');front()},
   pick(key){const w=S.week,[a,b]=span(w,key,S.w[w][key]),cur=S.w[w][key]?.p,pos=posOf(key),any=Object.keys(S.req).length,h=S.w[w][key]?.h||pos.f&&fixOf(w,key.slice(0,2))||KH[key[1]],nn=need(w,+key[0],key[1]);
     const L=staff().map(i=>{const p=S.people[i],c=clash(both(i,{w,key}),a,b),q=w?want(i,key):0,tags=[];let r=0;
