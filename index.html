@@ -165,13 +165,16 @@ function coreFactory() {
   function weekOf(t) { var d = new Date(t - 7 * 36e5); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay())).toISOString().slice(0, 10); }
   function hour(S, t) { return (t - Date.parse(S.ws + 'T00:00:00Z')) / 36e5; }
   function hhmm(t) { return new Date(t).toISOString().slice(11, 16); }
+  /* due: היום והשעה שבהם ההגשה נסגרת לבד, למשל [3, 10] הוא רביעי ב-10:00. late: רות פתחה שוב אחרי הזמן */
+  function dueAt(S) { return S.due && S.due.length === 2 ? S.due[0] * 24 + S.due[1] : null; }
+  function isOpen(S, t) { var d = dueAt(S); return !!S.open && (d === null || hour(S, t) < d || !!S.late); }
   function roll(S, t) {
     var cur = weekOf(t); if (S.ws >= cur) return false;
     var next = Date.parse(cur) - Date.parse(S.ws) === 7 * 864e5;
     if (Object.keys(S.w[0] || {}).length) S.last = S.w[0];
     if (!next && S.w[1] && Object.keys(S.w[1]).length) S.last = S.w[1];
     S.w = [(next && S.w[1]) || {}, null]; S.pub0 = next ? !!S.pub : false; S.need0 = next ? Object.assign({}, S.need) : {}; S.fix0 = next ? Object.assign({}, S.fix) : {};
-    S.ws = cur; S.pub = false; S.open = true; S.req = {}; S.sw = []; S.rev = (S.rev || 0) + 1; S.u = null;
+    S.ws = cur; S.pub = false; S.open = true; S.late = false; S.req = {}; S.sw = []; S.rev = (S.rev || 0) + 1; S.u = null;
     return true;
   }
 
@@ -192,7 +195,7 @@ function coreFactory() {
 
   var WORKER = {
     hi: hi, zoom: zoom,
-    submit: function (S, me, a, t) { if (!S.open) no('ההגשה סגורה'); S.req[me] = cleanReq(a.r, t); },
+    submit: function (S, me, a, t) { if (!isOpen(S, t)) no('ההגשה סגורה'); S.req[me] = cleanReq(a.r, t); },
     offer: function (S, me, a, t) {
       var w = week(a.w), s = okKey(S, w, a.key) && slot(S, w, a.key); if (!s || s.p !== me || !(w ? S.pub : S.pub0)) no('המשמרת כבר לא שלך');
       if (span(w, a.key, s)[0] <= hour(S, t)) no('המשמרת כבר התחילה');
@@ -213,7 +216,11 @@ function coreFactory() {
   var BOSS = {
     hi: hi, zoom: zoom,
     submitFor: function (S, _, a, t) { S.req[person(S, a.i)] = cleanReq(a.r, t); },
-    open: function (S, _, a) { S.open = !!a.v; },
+    open: function (S, _, a, t) { S.open = !!a.v; S.late = S.open && dueAt(S) !== null && hour(S, t) >= dueAt(S); },
+    due: function (S, _, a) {
+      var v = a.v, ok = function (x, lo, hi) { return typeof x === 'number' && Math.round(x) === x && x >= lo && x <= hi; };
+      if (v === null) S.due = null; else if (v && ok(v[0], 1, 6) && ok(v[1], 0, 23)) S.due = [v[0], v[1]]; else no('זמן לא תקין'); S.late = false;
+    },
     pub: function (S, _, a) { var w = week(a.w); if (w && !S.w[1]) no('אין עדיין סידור'); S[w ? 'pub' : 'pub0'] = !!a.v; },
     roster: function (S, _, a) {
       var o = {}; Object.keys(a.a || {}).forEach(function (k) { var s = a.a[k] || {}; if (okKey(S, 1, k)) o[k] = put(person(S, s.p), (s.h ? hrs(k[1], s.h) : null) || fixed(S, 1, k)); });
@@ -272,13 +279,13 @@ function coreFactory() {
   }
   /* מה כל אחד מקבל לטלפון שלו. עובד לא מקבל בקשות, הערות וקישורים של אחרים */
   function view(S, who) {
-    var v = { rev: S.rev, ws: S.ws, people: S.people, open: S.open, pub: S.pub, pub0: S.pub0, need0: S.need0, fix0: S.fix0 || {}, z: (S.z || {})[who] || 0, hello: !(S.seen || {})[who], url: S.url || '' };
+    var v = { rev: S.rev, ws: S.ws, people: S.people, open: S.open, due: S.due || null, late: !!S.late, pub: S.pub, pub0: S.pub0, need0: S.need0, fix0: S.fix0 || {}, z: (S.z || {})[who] || 0, hello: !(S.seen || {})[who], url: S.url || '' };
     if (who === 'b') return Object.assign(v, { role: 'b', w: S.w, need: S.need, fix: S.fix || {}, req: S.req, sw: S.sw, last: S.last || {}, codes: S.codes, seen: S.seen || {} });
     var r = {}; if (S.req[who]) r[who] = S.req[who];
     return Object.assign(v, { role: 'w', me: who, w: [S.pub0 ? S.w[0] : {}, S.pub ? S.w[1] : null], need: S.pub ? S.need : {}, fix: S.pub ? S.fix || {} : {}, req: r,
       sw: S.sw.filter(function (z) { return (z.w ? S.pub : S.pub0) && (z.st === 'open' || z.from === who || z.to === who); }) });
   }
-  return { norm: norm, run: run, view: view, roll: roll, weekOf: weekOf, hour: hour, need: need };
+  return { norm: norm, run: run, view: view, roll: roll, weekOf: weekOf, hour: hour, need: need, isOpen: isOpen };
 }
 var CORE=coreFactory();
 {
@@ -302,7 +309,7 @@ const fmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerus
 const wall=()=>{const d=new Date();if(!fmt)return d-d.getTimezoneOffset()*6e4;const p={};fmt.formatToParts(d).forEach(x=>p[x.type]=+x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)};
 let KEY='',srv=null,LS='',BOSS='',BRAND='',SITE='',cur=null,Q=[],busy=false,fails=0,undoRev=0;
 const S={draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},week:0,day:0,forp:null};
-const SK=['rev','ws','people','w','pub','pub0','open','need','need0','fix','fix0','req','sw','codes','seen','url','z','last','hello','role','me'];
+const SK=['rev','ws','people','w','pub','pub0','open','due','late','need','need0','fix','fix0','req','sw','codes','seen','url','z','last','hello','role','me'];
 const now=()=>CORE.hour(S,wall()),TD=()=>Math.floor(now()/24);
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({ws:S.ws,draft:S.draft,pay:S.pay}))}catch{}};
 function sync(){const v=clone(srv),who=v.role==='b'?'b':v.me,t=wall();v.nid=1e9;Q.forEach(q=>{if(q.op!=='undo')try{CORE.run(v,who,q.op,q.a,t)}catch{}});cur=v;if(S.ws&&S.ws!==v.ws)S.draft={};SK.forEach(k=>S[k]=v[k])}
@@ -414,7 +421,7 @@ function myHome(){
   const t=now(),wk=shifts(S.me,0),nxt=S.pub?shifts(S.me,1):[],up=[...wk,...nxt].filter(s=>s.b>t),sent=S.req[S.me];
   head=['היי '+S.people[S.me].n,BRAND];
   return pass(up[0],t)+
-  (sent||S.open&&!S.pub?`<section class="card row"><div><b>${sent?'הגשת לשבוע הבא':'השבוע הבא מחכה להגשה'}</b><span class="sub">${range(1)}${sent?'. אפשר לשנות':''}</span></div><button class="sm ${sent?'':'dark'}" id="gosub" data-act="tab" data-v="ask">${sent?'לשנות':'להגיש'}</button></section>`:'')+
+  (sent||opn()&&!S.pub?`<section class="card row"><div><b>${sent?'הגשת לשבוע הבא':'השבוע הבא מחכה להגשה'}</b><span class="sub">${range(1)}${opn()?(sent?'. אפשר לשנות':'')+(dueTx()?' עד '+dueTx():''):'. ההגשה נסגרה'}</span></div><button class="sm ${sent?'':'dark'}" id="gosub" data-act="tab" data-v="ask">${sent?opn()?'לשנות':'לראות':'להגיש'}</button></section>`:'')+
   `<section class="card"><div class="row"><h2>השבוע שלי</h2><span class="mute">${wk.reduce((x,s)=>x+s.b-s.a,0)} שעות</span></div><div class="wk">${WD.map((x,d)=>{const s=wk.find(s=>s.d===d),nw=d===TD();return s?`<button id="wd${d}" data-act="shift" data-v="0|${s.key}" class="${nw?'now':''}" aria-label="${x}, ${KN[s.k]}">${WL[d]}<span class="ti ${s.k} ${s.b<=t?'old':''}">${ico(s.k)}</span></button>`:`<span class="${nw?'now':''}">${WL[d]}<span class="ti none" role="img" aria-label="${x}, אין משמרת"></span></span>`}).join('')}</div><button class="alt" id="gomine" data-act="tab" data-v="mine" style="margin-top:14px">לכל המשמרות שלי</button></section>`}
 /* my shifts: both weeks, one row a day */
 V.mine=()=>{const t=now();head=['המשמרות שלי',BRAND];
@@ -433,9 +440,10 @@ const same=(x,y)=>y&&x.note===y.note&&flat(x.c)===flat(y.c);
 const openN=c=>21-Object.values(c).filter(v=>v===2).length;
 function askStat(){const b=$('send');if(!b)return;const r=S.req[subj()],D=draft(),ok=same(D,r),n=openN(D.c);
   $('asn').textContent=n===21?'הכול פתוח. לוחצים על מה שלא מתאים':n?`פתוח ל־${n} מתוך 21 משמרות`:'לא סימנת אף משמרת';
-  const shutd=!S.open&&S.role==='w';b.disabled=shutd||!!ok;b.textContent=shutd?'רות סגרה את ההגשה':ok?'הוגש'+(r.at?' ב־'+r.at:''):r?'להגיש שוב':'להגיש'}
+  const shutd=!opn()&&S.role==='w';b.disabled=shutd||!!ok;b.textContent=shutd?'ההגשה נסגרה':ok?'הוגש'+(r.at?' ב־'+r.at:''):r?'להגיש שוב':'להגיש'}
 V.ask=()=>{const D=draft();head=S.role==='b'?['הגשה של '+S.people[S.forp].n,'שבוע '+range(1)]:['מתי אתה יכול?','שבוע '+range(1)];dock='<button class="go" id="send" data-act="send"></button>';
-  return`${S.pub&&S.role==='w'?'<p style="padding:0 4px">הסידור לשבוע הזה כבר פורסם. אפשר עדיין לשלוח בקשה, ורות תראה אותה.</p>':''}<p class="mute" id="asn" role="status" style="padding:0 4px"></p>
+  const say=S.role!=='w'?'':!opn()?'ההגשה לשבוע הזה נסגרה. הבאה נפתחת ביום ראשון ב־07:00.':(S.pub?'הסידור לשבוע הזה כבר פורסם. אפשר עדיין לשלוח בקשה, ורות תראה אותה. ':'')+(dueTx()?`אפשר להגיש ולשנות עד ${WD[S.due[0]]}, ${dm(0,S.due[0])}, ב־${hh(S.due[1])}.`:'');
+  return`${say?`<p id="due" style="padding:0 4px">${say}</p>`:''}<p class="mute" id="asn" role="status" style="padding:0 4px"></p>
 <section class="card" style="padding:0">${table((d,k)=>{const on=D.c[d+k]!==2;return`<button id="c${d}${k}" data-act="cell" data-v="${d}${k}" class="c ${k} ${on?'on':''}" aria-pressed="${on}" aria-label="${WD[d]} ${KN[k]}">${ico(on?'yes':'no')}</button>`},1)}</section>
 <section class="card stack"><textarea id="note" rows="1" maxlength="200" aria-label="הערה לרות" placeholder="הערה לרות, לא חובה">${esc(D.note)}</textarea></section>`};
 const swTxt=z=>{const[a,b]=span(z.w,z.key,S.w[z.w]?.[z.key]);return`${dayWord(z.w,+z.key[0])}, ${KN[z.key[1]]}, ${hr(a,b)}`};
@@ -474,7 +482,7 @@ V.plan=()=>{const w=S.week,o=S.w[w],n=staff().filter(i=>S.req[i]).length;head=['
 V.askfor=()=>V.ask();
 V.reqs=()=>{const all=staff(),yes=all.filter(i=>S.req[i]),no=all.filter(i=>!S.req[i]),n=yes.length,N=all.length;head=['בקשות','שבוע '+range(1)];
   const free=(d,k)=>yes.filter(i=>want(i,d+k)!==2).length;
-  return`<section class="card stack"><div class="row"><h2>${n} מתוך ${N} הגישו</h2>${no.length?'<button class="sm" id="rem" data-act="remind">תזכורת</button>':''}</div><div class="prog"><i style="width:${n/N*100}%"></i></div><label class="row">ההגשה פתוחה<input type="checkbox" role="switch" class="sw" id="opn" ${S.open?'checked':''}></label></section>
+  return`<section class="card stack"><div class="row"><h2>${n} מתוך ${N} הגישו</h2>${no.length?'<button class="sm" id="rem" data-act="remind">תזכורת</button>':''}</div><div class="prog"><i style="width:${n/N*100}%"></i></div><label class="row">ההגשה פתוחה<input type="checkbox" role="switch" class="sw" id="opn" ${opn()?'checked':''}></label><button class="li" id="dueb" data-act="due" style="padding:0;min-height:48px"><span class="f"><b>סגירה אוטומטית</b><small>${S.due?`כל ${WD[S.due[0]]} ב־${hh(S.due[1])}`+(S.late?'. השבוע פתחת שוב':''):'כבויה, סוגרים ידנית'}</small></span>${CH}</button></section>
 ${n?`<h2>הגישו</h2><section class="card list">${yes.map(i=>`<button class="li" id="rq${i}" data-act="req" data-v="${i}"><span class="f"><b>${nm(i)}</b><small>פתוח ל־${openN(S.req[i].c)} משמרות${S.req[i].note?'. יש הערה':''}</small></span>${CH}</button>`).join('')}</section>`:''}
 ${no.length?`<h2>עוד לא הגישו</h2><section class="card pick">${no.map(i=>`<button id="rq${i}" data-act="req" data-v="${i}">${nm(i)}</button>`).join('')}</section>`:''}
 ${n?`<h2>כמה יכולים בכל משמרת</h2><section class="card" style="padding:0">${table((d,k)=>{const f=free(d,k);return`<div class="c ${k} ${f+N-n<need(1,d,k)+2?'low':'on'}">${f}</div>`})}</section>`:''}`};
@@ -485,6 +493,8 @@ V.team=()=>{const w=S.week===1&&S.w[1]?1:0;head=['צוות',plural(staff().lengt
 /* ---------- frame ---------- */
 const TABS={w:[['home','בית','home'],['mine','המשמרות שלי','clock'],['sched','סידור','cal'],['ask','הגשה','send'],['swap','החלפות','swap']],b:[['home','בית','home'],['plan','סידור','cal'],['reqs','בקשות','in'],['swap','החלפות','swap'],['team','צוות','team']]};
 const ZN=['רגיל','גדול','ענק'];
+/* until when requests can be sent */
+const opn=()=>CORE.isOpen(S,wall()),dueTx=()=>S.due&&!S.late?`${WD[S.due[0]]} ב־${hh(S.due[1])}`:'';
 const swapN=()=>S.sw.filter(z=>S.role==='b'?z.st==='wait':z.st==='open'&&z.from!==S.me).length;
 const badges=()=>{const b=$('t-swap'),n=swapN();if(!b)return;b.querySelector('em')?.remove();if(n){const e=document.createElement('em');e.textContent=n;b.append(e)}};
 function render(top){
@@ -540,7 +550,10 @@ const A={
   no(v){go('reject',{id:+v},'לא אושר')},
   build(){hush();const b=build();S.week=1;S.day=0;S.tab.b='plan';go('roster',{a:b.out},'הטיוטה מוכנה',{top:true})},
   pub(v){const w=+v,on=w?!S.pub:!S.pub0;go('pub',{w,v:on},on?'פורסם. העובדים רואים את הסידור':'הסידור חזר לטיוטה, העובדים לא רואים אותו')},
-  remind(){copy(`היי, עוד לא קיבלתי ממך בקשת משמרות לשבוע ${range(1)}. אשמח שתשלח היום.`,'התזכורת הועתקה. עכשיו מדביקים בוואטסאפ')},
+  due(){const[d,h]=S.due||[3,10];sheet('סגירה אוטומטית',`<p>ההגשה נפתחת כל יום ראשון ב־07:00, ונסגרת לבד בזמן שבוחרים כאן.</p><div class="row"><label class="f">יום<select id="dd0">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===d?'selected':''}>${WD[i]}</option>`).join('')}</select></label><label class="f">שעה<select id="dh0">${Array.from({length:24},(_,i)=>`<option value="${i}" ${i===h?'selected':''}>${hh(i)}</option>`).join('')}</select></label></div><button class="go" id="dok" data-act="dueY">לשמור</button>${S.due?'<button class="alt" id="dno" data-act="dueN">בלי סגירה אוטומטית</button>':''}`)},
+  dueY(){const v=[+$('dd0').value,+$('dh0').value];shut();go('due',{v},`ההגשה תיסגר כל ${WD[v[0]]} ב־${hh(v[1])}`)},
+  dueN(){shut();go('due',{v:null},'הסגירה האוטומטית כבויה')},
+  remind(){copy(`היי, עוד לא קיבלתי ממך בקשת משמרות לשבוע ${range(1)}. ${opn()&&dueTx()?'אפשר להגיש באפליקציה עד '+dueTx()+'.':'אשמח שתשלח היום.'}`,'התזכורת הועתקה. עכשיו מדביקים בוואטסאפ')},
   edit(i){const p=S.people[i];sheet('פרטי עובד',`<label class="f">שם<input type="text" id="nme" value="${esc(p.n)}" maxlength="24"></label><p class="sub">זה גם השם שבו הוא נכנס.</p><p class="sub bad" id="newe" role="alert" hidden></p><label class="row">יכול להיות ${LEAD}<input type="checkbox" role="switch" class="sw" id="lde" ${p.lead?'checked':''}></label><button class="go" id="edok" data-act="saveE" data-v="${i}">לשמור</button><button class="alt" id="lnk" data-act="link" data-v="${i}">שם כניסה וסיסמה</button><button class="alt" id="drop" data-act="dropP" data-v="${i}">להסיר מהצוות</button>`,S.seen[i]?'כבר נכנס לאפליקציה':'עוד לא נכנס לאפליקציה')},
   saveE(i){i=+i;const n=$('nme').value.trim(),lead=$('lde').checked,p=S.people[i],e=$('newe'),bad=!n?'צריך לכתוב שם':staff().some(j=>j!==i&&S.people[j].n===n)?`כבר יש ${n} בצוות`:'';e.textContent=bad;e.hidden=!bad;if(bad)return;shut();if(n!==p.n||lead!==p.lead)go('editPerson',{i,n,lead},'נשמר')},
   link(i){sheet('הכניסה של '+nm(i),`<p>${S.seen[i]?'כבר נכנס לאפליקציה.':'עוד לא נכנס לאפליקציה.'}</p>${inviteBtns(i)}<button class="alt" id="nl" data-act="newCode" data-v="${i}">ליצור סיסמה חדשה</button>`)},
