@@ -86,6 +86,10 @@ select{font:inherit;font-weight:600;color:inherit;background:var(--bg);border:0;
 .tb .d{text-align:start;padding:0 6px 0 10px;padding-inline:6px 10px;line-height:1.2;font-weight:600}.tb .d small{display:block;font-weight:400;color:var(--mute);font-size:.92rem}
 .c{border-radius:14px;min-height:48px;display:grid;place-items:center;background:var(--bg);color:var(--edge);font-weight:600;font-variant-numeric:tabular-nums}
 .c svg.i{stroke-width:2.6;width:1.4rem;height:1.4rem}.c.on{background:var(--c);color:var(--i)}
+/* marking: empty until tapped, a full strong colour once tapped */
+.tb.ed{gap:6px;padding:10px 12px 12px}.tb.ed .c{min-height:50px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--edge)}.tb.ed .c svg.i{stroke-width:1.9;width:1.5rem;height:1.5rem}
+.tb.ed .c.on{background:var(--i);color:var(--card);box-shadow:none}.tb.ed .c.on svg.i{stroke-width:3;width:1.6rem;height:1.6rem}.tb.ed button:active{transform:scale(.95)}
+.tb.ed .h,.tb.ed .d{min-height:50px;border-radius:14px}.tb.ed .h{justify-content:center;padding:4px 0}
 .ro .c{min-height:40px;border-radius:12px}.c.low{background:var(--badbg);color:var(--bad)}
 textarea,input[type=text],input[type=password],input[type=search],input[type=number]{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:13px 16px;font-size:1rem;min-height:52px;resize:none;display:block}
 textarea:focus,input:focus{border-color:var(--act);outline:0}
@@ -174,7 +178,8 @@ function coreFactory() {
     if (Object.keys(S.w[0] || {}).length) S.last = S.w[0];
     if (!next && S.w[1] && Object.keys(S.w[1]).length) S.last = S.w[1];
     S.w = [(next && S.w[1]) || {}, null]; S.pub0 = next ? !!S.pub : false; S.need0 = next ? Object.assign({}, S.need) : {}; S.fix0 = next ? Object.assign({}, S.fix) : {};
-    S.ws = cur; S.pub = false; S.open = true; S.late = false; S.req = {}; S.sw = []; S.rev = (S.rev || 0) + 1; S.u = null;
+    S.ws = cur; S.pub = false; S.open = true; S.late = false;
+    S.old = Object.assign({}, S.old); Object.keys(S.req).forEach(function (i) { S.old[i] = S.req[i].c; }); S.req = {}; S.sw = []; S.rev = (S.rev || 0) + 1; S.u = null;
     return true;
   }
 
@@ -266,7 +271,7 @@ function coreFactory() {
     editPerson: function (S, _, a) { var i = person(S, a.i), n = name(a.n); if (taken(S, n, i)) no('כבר יש עובד בשם הזה'); S.people[i] = { n: n, lead: !!a.lead }; },
     dropPerson: function (S, _, a, t) {
       var i = person(S, a.i), h = hour(S, t); shifts(S, i).forEach(function (s) { if (s.a > h) delete S.w[s.w][s.key]; });
-      S.people[i].off = true; if (S.keys) delete S.keys[i]; delete S.codes[i]; delete S.req[i]; dropSw(S, function (z) { return z.from === i || z.to === i; });
+      S.people[i].off = true; if (S.keys) delete S.keys[i]; delete S.codes[i]; delete S.req[i]; if (S.old) delete S.old[i]; dropSw(S, function (z) { return z.from === i || z.to === i; });
     },
     /* סיסמה חדשה מנתקת את כל הטלפונים שנכנסו עם הישנה */
     newCode: function (S, _, a, t, rnd) { var i = a.i === 'b' ? 'b' : person(S, a.i); if (rnd) { S.keys[i] = rnd('key'); S.codes[i] = rnd('code', i === 'b' ? 8 : 6); if (i !== 'b' && S.seen) delete S.seen[i]; } },
@@ -280,9 +285,9 @@ function coreFactory() {
   /* מה כל אחד מקבל לטלפון שלו. עובד לא מקבל בקשות, הערות וקישורים של אחרים */
   function view(S, who) {
     var v = { rev: S.rev, ws: S.ws, people: S.people, open: S.open, due: S.due || null, late: !!S.late, pub: S.pub, pub0: S.pub0, need0: S.need0, fix0: S.fix0 || {}, z: (S.z || {})[who] || 0, hello: !(S.seen || {})[who], url: S.url || '' };
-    if (who === 'b') return Object.assign(v, { role: 'b', w: S.w, need: S.need, fix: S.fix || {}, req: S.req, sw: S.sw, last: S.last || {}, codes: S.codes, seen: S.seen || {} });
-    var r = {}; if (S.req[who]) r[who] = S.req[who];
-    return Object.assign(v, { role: 'w', me: who, w: [S.pub0 ? S.w[0] : {}, S.pub ? S.w[1] : null], need: S.pub ? S.need : {}, fix: S.pub ? S.fix || {} : {}, req: r,
+    if (who === 'b') return Object.assign(v, { role: 'b', w: S.w, need: S.need, fix: S.fix || {}, req: S.req, sw: S.sw, last: S.last || {}, old: S.old || {}, codes: S.codes, seen: S.seen || {} });
+    var r = {}, o = {}; if (S.req[who]) r[who] = S.req[who]; if (S.old && S.old[who]) o[who] = S.old[who];
+    return Object.assign(v, { role: 'w', me: who, w: [S.pub0 ? S.w[0] : {}, S.pub ? S.w[1] : null], need: S.pub ? S.need : {}, fix: S.pub ? S.fix || {} : {}, old: o, req: r,
       sw: S.sw.filter(function (z) { return (z.w ? S.pub : S.pub0) && (z.st === 'open' || z.from === who || z.to === who); }) });
   }
   return { norm: norm, run: run, view: view, roll: roll, weekOf: weekOf, hour: hour, need: need, isOpen: isOpen };
@@ -309,9 +314,9 @@ const fmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerus
 const wall=()=>{const d=new Date();if(!fmt)return d-d.getTimezoneOffset()*6e4;const p={};fmt.formatToParts(d).forEach(x=>p[x.type]=+x.value);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)};
 let KEY='',srv=null,LS='',BOSS='',BRAND='',SITE='',cur=null,Q=[],busy=false,fails=0,undoRev=0;
 const S={draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},week:0,day:0,forp:null};
-const SK=['rev','ws','people','w','pub','pub0','open','due','late','need','need0','fix','fix0','req','sw','codes','seen','url','z','last','hello','role','me'];
+const SK=['rev','ws','people','w','pub','pub0','open','due','late','old','need','need0','fix','fix0','req','sw','codes','seen','url','z','last','hello','role','me'];
 const now=()=>CORE.hour(S,wall()),TD=()=>Math.floor(now()/24);
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify({ws:S.ws,draft:S.draft,pay:S.pay}))}catch{}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({ws:S.ws,v:2,draft:S.draft,pay:S.pay}))}catch{}};
 function sync(){const v=clone(srv),who=v.role==='b'?'b':v.me,t=wall();v.nid=1e9;Q.forEach(q=>{if(q.op!=='undo')try{CORE.run(v,who,q.op,q.a,t)}catch{}});cur=v;if(S.ws&&S.ws!==v.ws)S.draft={};SK.forEach(k=>S[k]=v[k])}
 const call=async q=>{const r=await fetch('https://riqmxzlirbbbelvefqut.supabase.co/functions/v1/sidur',{method:'POST',body:JSON.stringify({...q,key:KEY})});if(!r.ok)throw 0;return r.json()};
 function go(op,a,msg,o={}){
@@ -330,7 +335,7 @@ const disk={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,
 /* sign in, stay signed in on this phone, sign out */
 function begin(r){KEY=r.key||KEY;srv=r.v;Q=[];fails=0;busy=false;BOSS=r.x.boss;BRAND=r.x.brand;SITE=r.x.site;$('logo').src=r.x.logo;disk.set('sidur-key',KEY);LS='sidur-'+(srv.role==='b'?'b':srv.me);
   Object.assign(S,{ws:'',draft:{},pay:{r:0,f:150,s:150},tab:{w:'home',b:'home'},forp:null});sync();S.day=TD()%7;S.week=TD()>6?1:0;find='';
-  try{const o=JSON.parse(disk.get(LS));if(o){if(o.ws===S.ws)S.draft=o.draft||{};if(o.pay)S.pay=o.pay}}catch{}
+  try{const o=JSON.parse(disk.get(LS));if(o){if(o.ws===S.ws&&o.v===2)S.draft=o.draft||{};if(o.pay)S.pay=o.pay}}catch{}
   $('login').hidden=true;$('app').hidden=false;$('dm').hidden=!window.DEMO;hush();render(true);if(S.hello)go('hi',{})}
 function front(msg){srv=null;Q=[];KEY='';disk.set('sidur-key',null);shut();$('app').hidden=true;$('login').hidden=false;$('lx').hidden=false;$('lm').textContent=msg||'נכנסים עם השם והסיסמה שקיבלת.';showInst();$('lc').value='';$('le').textContent='';document.documentElement.dataset.z=0;scrollTo(0,0);
   if(window.DEMO)$('lt').innerHTML=`<details><summary>רשימת הסיסמאות, רק בהדגמה</summary><p class="sub">לוחצים על שם כדי להיכנס בתור אותו אדם.</p>${DEMO.list().map(([n,c])=>`<button type="button" class="li" data-fill="${esc(n)}|${c}"><span class="f"><b>${esc(n)}</b></span><bdi>${c}</bdi></button>`).join('')}<button type="button" class="alt" id="dreset">להתחיל את ההדגמה מחדש</button></details>`}
@@ -408,7 +413,7 @@ const person=(q,edit)=>{const sub=[q.lead?LEAD:'',q.s?.h?hr(...q.s.h):q.s?.t||(q
 const dayCards=(w,edit)=>K.map(k=>{const C=cover(w,S.day,k),c=crew(w,S.day,k,C),n=C.miss.length;return`<section class="card" aria-label="${KN[k]}"><div class="row" style="justify-content:start">${tile(k)}<div style="flex:1"><h2>${KN[k]}</h2><span class="sub">${hr(...KH[k])}</span></div>${n?`<b class="bad">${plural(n,'חסר אחד','חסרים')}</b>`:''}</div><div class="ppl">${c.map(q=>person(q,edit)).join('')}${viaHtml(C,k)}${edit&&(C.spare.length||need(w,S.day,k)<POS.length)?`<button class="add" id="ad${S.day}${k}" data-act="addSlot" data-v="${S.day}${k}" aria-label="להוסיף מקום למשמרת ${KN[k]}">+ להוסיף</button>`:''}</div>${edit?C.holes.map(h=>`<button class="hole" id="ho${S.day}${k}${h.a}" data-act="hole" data-v="${w}|${h.d}|${k}|${h.a}|${h.b}"><span>${plural(h.n,'חסר אחד','חסרים')} ${hr(h.a,h.b)}</span><b>להשלים</b></button>`).join(''):''}</section>`}).join('');
 const hSel=(id,key,v,a,b)=>`<select id="${id}" data-h="${key}" aria-label="${id==='h0'?'שעת התחלה':'שעת סיום'}">${Array.from({length:(b-a)*2+1},(_,i)=>a+i/2).map(h=>`<option value="${h}" ${h===v?'selected':''}>${hh(h)}</option>`).join('')}</select>`;
 /* the same table everywhere: a row for each day, a column for each shift */
-const table=(cell,edit)=>`<div class="tb ${edit?'':'ro'}"><span></span>${K.map(k=>`<span class="h ${k}">${ico(k)}${KN[k]}</span>`).join('')}${WD.map((x,d)=>(edit?`<button class="d" id="dd${d}" data-act="dayoff" data-v="${d}" aria-label="יום ${x} ${dm(1,d)}, לסמן או לבטל את כל היום">`:'<div class="d">')+`${x}<small>${dm(1,d)}</small>`+(edit?'</button>':'</div>')+K.map(k=>cell(d,k)).join('')).join('')}</div>`;
+const table=(cell,edit)=>`<div class="tb ${edit?'ed':'ro'}"><span></span>${K.map(k=>edit?`<button class="h ${k}" id="hk${k}" data-act="allof" data-v="${k}" aria-label="${KN[k]}, לסמן או לבטל בכל הימים">${ico(k)}${KN[k]}</button>`:`<span class="h ${k}">${ico(k)}${KN[k]}</span>`).join('')}${WD.map((x,d)=>(edit?`<button class="d" id="dd${d}" data-act="dayoff" data-v="${d}" aria-label="יום ${x} ${dm(1,d)}, לסמן או לבטל את כל היום">`:'<div class="d">')+`${x}<small>${dm(1,d)}</small>`+(edit?'</button>':'</div>')+K.map(k=>cell(d,k)).join('')).join('')}</div>`;
 const reqTable=c=>table((d,k)=>{const on=c[d+k]!==2;return`<div class="c ${k} ${on?'on':''}" role="img" aria-label="${WD[d]} ${KN[k]}: ${on?'יכול':'לא יכול'}">${ico(on?'yes':'no')}</div>`});
 
 /* ---------- worker ---------- */
@@ -434,17 +439,20 @@ V.sched=()=>{const w=S.week,hid=w?!S.pub:!S.pub0,mine=hid?[]:shifts(S.me,w);head
   return weekSeg()+(hid?`<section class="card stack ctr"><h2>הסידור עוד לא פורסם</h2><p class="mute">כשרות תפרסם אותו, הוא יופיע כאן.</p></section>`:daySel(w,d=>mine.some(s=>s.d===d)?'on':'')+dayCards(w,false))};
 const staff=()=>S.people.map((_,i)=>i).filter(i=>!S.people[i].off);
 const subj=()=>S.role==='b'?S.forp:S.me;
-const draft=()=>{const i=subj();return S.draft[i]||(S.draft[i]=S.req[i]?JSON.parse(JSON.stringify(S.req[i])):{c:{},note:''})};
+/* a new request starts empty: people tap what they can work. 2 means can't */
+const noneC=()=>Object.fromEntries(WD.flatMap((_,d)=>K.map(k=>[d+k,2])));
+const draft=()=>{const i=subj();return S.draft[i]||(S.draft[i]=S.req[i]?JSON.parse(JSON.stringify(S.req[i])):{c:noneC(),note:''})};
 const flat=c=>JSON.stringify(Object.entries(c).filter(e=>e[1]===2).sort());
 const same=(x,y)=>y&&x.note===y.note&&flat(x.c)===flat(y.c);
 const openN=c=>21-Object.values(c).filter(v=>v===2).length;
 function askStat(){const b=$('send');if(!b)return;const r=S.req[subj()],D=draft(),ok=same(D,r),n=openN(D.c);
-  $('asn').textContent=n===21?'הכול פתוח. לוחצים על מה שלא מתאים':n?`פתוח ל־${n} מתוך 21 משמרות`:'לא סימנת אף משמרת';
-  const shutd=!opn()&&S.role==='w';b.disabled=shutd||!!ok;b.textContent=shutd?'ההגשה נסגרה':ok?'הוגש'+(r.at?' ב־'+r.at:''):r?'להגיש שוב':'להגיש'}
-V.ask=()=>{const D=draft();head=S.role==='b'?['הגשה של '+S.people[S.forp].n,'שבוע '+range(1)]:['מתי אתה יכול?','שבוע '+range(1)];dock='<button class="go" id="send" data-act="send"></button>';
-  const say=S.role!=='w'?'':!opn()?'ההגשה לשבוע הזה נסגרה. הבאה נפתחת ביום ראשון ב־07:00.':(S.pub?'הסידור לשבוע הזה כבר פורסם. אפשר עדיין לשלוח בקשה, ורות תראה אותה. ':'')+(dueTx()?`אפשר להגיש ולשנות עד ${WD[S.due[0]]}, ${dm(0,S.due[0])}, ב־${hh(S.due[1])}.`:'');
-  return`${say?`<p id="due" style="padding:0 4px">${say}</p>`:''}<p class="mute" id="asn" role="status" style="padding:0 4px"></p>
-<section class="card" style="padding:0">${table((d,k)=>{const on=D.c[d+k]!==2;return`<button id="c${d}${k}" data-act="cell" data-v="${d}${k}" class="c ${k} ${on?'on':''}" aria-pressed="${on}" aria-label="${WD[d]} ${KN[k]}">${ico(on?'yes':'no')}</button>`},1)}</section>
+  $('asn').textContent=n?(n===1?'סימנת משמרת אחת':`סימנת ${n} משמרות`):'לוחצים על מה שמתאים. לחיצה על שם של יום או של משמרת מסמנת את כולם.';if($('lastw'))$('lastw').hidden=!!n;
+  const shutd=!opn()&&S.role==='w';b.disabled=shutd||!!ok;b.textContent=shutd?'ההגשה נסגרה':ok?'הוגש'+(r.at?' ב־'+r.at:''):(r?'לעדכן':'להגיש')+(n?' '+plural(n,'משמרת אחת','משמרות'):'')}
+V.ask=()=>{const lock=S.role==='w'&&!opn(),mine=S.req[S.me];if(lock){head=['הגשת משמרות','שבוע '+range(1)];return`<section class="card stack ctr"><h2 id="due">ההגשה סגורה עכשיו</h2><p>היא נפתחת ביום ראשון, ${dm(1,0)}, ב־07:00, לשבוע ${range(2)}.</p></section>`+(mine?`<h2>מה שהגשת לשבוע ${range(1)}</h2><section class="card" style="padding:0">${reqTable(mine.c)}</section>${mine.note?`<section class="card"><p>${esc(mine.note)}</p></section>`:''}`:'')}
+  const D=draft(),old=S.old?.[subj()];head=S.role==='b'?['הגשה של '+S.people[S.forp].n,'שבוע '+range(1)]:['מתי אתה יכול?','שבוע '+range(1)];dock='<button class="go" id="send" data-act="send"></button>';
+  const say=S.role!=='w'?'':(S.pub?'הסידור לשבוע הזה כבר פורסם. אפשר עדיין לשלוח בקשה, ורות תראה אותה. ':'')+(dueTx()?`אפשר להגיש ולשנות עד ${WD[S.due[0]]}, ${dm(0,S.due[0])}, ב־${hh(S.due[1])}.`:'');
+  return`${say?`<p id="due" style="padding:0 4px">${say}</p>`:''}<p class="mute" id="asn" role="status" style="padding:0 4px"></p>${old?'<button class="alt" id="lastw" data-act="lastw">לסמן כמו בשבוע שעבר</button>':''}
+<section class="card" style="padding:0">${table((d,k)=>{const on=D.c[d+k]!==2;return`<button id="c${d}${k}" data-act="cell" data-v="${d}${k}" class="c ${k} ${on?'on':''}" aria-pressed="${on}" aria-label="${WD[d]} ${KN[k]}">${ico(on?'yes':k)}</button>`},1)}</section>
 <section class="card stack"><textarea id="note" rows="1" maxlength="200" aria-label="הערה לרות" placeholder="הערה לרות, לא חובה">${esc(D.note)}</textarea></section>`};
 const swTxt=z=>{const[a,b]=span(z.w,z.key,S.w[z.w]?.[z.key]);return`${dayWord(z.w,+z.key[0])}, ${KN[z.key[1]]}, ${hr(a,b)}`};
 const shPay=s=>(s.b-s.a)*S.pay.r*(s.d===5?S.pay.f:s.d===6?S.pay.s:100)/100,nis=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
@@ -483,7 +491,7 @@ V.askfor=()=>V.ask();
 V.reqs=()=>{const all=staff(),yes=all.filter(i=>S.req[i]),no=all.filter(i=>!S.req[i]),n=yes.length,N=all.length;head=['בקשות','שבוע '+range(1)];
   const free=(d,k)=>yes.filter(i=>want(i,d+k)!==2).length;
   return`<section class="card stack"><div class="row"><h2>${n} מתוך ${N} הגישו</h2>${no.length?'<button class="sm" id="rem" data-act="remind">תזכורת</button>':''}</div><div class="prog"><i style="width:${n/N*100}%"></i></div><label class="row">ההגשה פתוחה<input type="checkbox" role="switch" class="sw" id="opn" ${opn()?'checked':''}></label><button class="li" id="dueb" data-act="due" style="padding:0;min-height:48px"><span class="f"><b>סגירה אוטומטית</b><small>${S.due?`כל ${WD[S.due[0]]} ב־${hh(S.due[1])}`+(S.late?'. השבוע פתחת שוב':''):'כבויה, סוגרים ידנית'}</small></span>${CH}</button></section>
-${n?`<h2>הגישו</h2><section class="card list">${yes.map(i=>`<button class="li" id="rq${i}" data-act="req" data-v="${i}"><span class="f"><b>${nm(i)}</b><small>פתוח ל־${openN(S.req[i].c)} משמרות${S.req[i].note?'. יש הערה':''}</small></span>${CH}</button>`).join('')}</section>`:''}
+${n?`<h2>הגישו</h2><section class="card list">${yes.map(i=>`<button class="li" id="rq${i}" data-act="req" data-v="${i}"><span class="f"><b>${nm(i)}</b><small>${openN(S.req[i].c)?plural(openN(S.req[i].c),'משמרת אחת סומנה','משמרות סומנו'):'אין אפשרות השבוע'}${S.req[i].note?'. יש הערה':''}</small></span>${CH}</button>`).join('')}</section>`:''}
 ${no.length?`<h2>עוד לא הגישו</h2><section class="card pick">${no.map(i=>`<button id="rq${i}" data-act="req" data-v="${i}">${nm(i)}</button>`).join('')}</section>`:''}
 ${n?`<h2>כמה יכולים בכל משמרת</h2><section class="card" style="padding:0">${table((d,k)=>{const f=free(d,k);return`<div class="c ${k} ${f+N-n<need(1,d,k)+2?'low':'on'}">${f}</div>`})}</section>`:''}`};
 let find='';
@@ -525,7 +533,7 @@ const needUrl=()=>!S.url&&!window.DEMO;
 const inviteBtns=i=>needUrl()?'<button class="go" id="seturl" data-act="urlSheet">להגדיר את כתובת האפליקציה</button>':S.codes[i]?`<div class="ppl" style="margin:0"><div><small>שם</small>${nm(i)}</div><div><small>סיסמה</small><bdi id="cd">${S.codes[i]}</bdi></div></div><a class="go" id="wa${i}" target="_blank" rel="noopener" href="${esc(waHref(i))}">לשלוח בוואטסאפ</a><button class="alt" id="cl" data-act="cpLink" data-v="${i}">להעתיק</button>`:'';
 const plain=hh;
 const weekText=()=>`סידור עבודה, ${SITE}, ${range(1)}\n`+WD.map((x,d)=>`\nיום ${x} ${dm(1,d)}\n`+K.map(k=>`${KN[k]}: `+crew(1,d,k).map(c=>c.s?S.people[c.s.p].n+(c.lead?' ('+LEAD+')':'')+(c.s.h?` ${plain(c.s.h[0])}-${plain(c.s.h[1])}`:''):'חסר').join(', ')).join('\n')).join('\n');
-const reqSheet=i=>{const r=S.req[i];if(r)sheet(nm(i),`${r.note?`<p style="background:var(--bg);border-radius:16px;padding:14px 16px">${esc(r.note)}</p>`:''}<div style="margin:0 -12px">${reqTable(r.c)}</div>${S.role==='b'?`<button class="alt" id="fr" data-act="askFor" data-v="${i}">לשנות את ההגשה</button>`:''}`,`פתוח ל־${openN(r.c)} משמרות`);else sheet(nm(i),`<button class="go" id="fr" data-act="askFor" data-v="${i}">למלא בשבילו</button><button class="alt" id="rem2" data-act="remind">להעתיק תזכורת</button>`,'עוד לא הגיש לשבוע הבא')};
+const reqSheet=i=>{const r=S.req[i];if(r)sheet(nm(i),`${r.note?`<p style="background:var(--bg);border-radius:16px;padding:14px 16px">${esc(r.note)}</p>`:''}<div style="margin:0 -12px">${reqTable(r.c)}</div>${S.role==='b'?`<button class="alt" id="fr" data-act="askFor" data-v="${i}">לשנות את ההגשה</button>`:''}`,openN(r.c)?plural(openN(r.c),'משמרת אחת סומנה','משמרות סומנו'):'אין אפשרות השבוע');else sheet(nm(i),`<button class="go" id="fr" data-act="askFor" data-v="${i}">למלא בשבילו</button><button class="alt" id="rem2" data-act="remind">להעתיק תזכורת</button>`,'עוד לא הגיש לשבוע הבא')};
 const meSheet=()=>{const b=S.role==='b';sheet(b?BOSS:nm(S.me),`${b?'':`<div class="list"><button class="li" id="mpay" data-act="paySheet">${ico('clock')}<span class="f"><b>שעות ושכר</b><small>${payLine()}</small></span>${CH}</button></div>`}<div><b>גודל הטקסט</b><div class="seg" style="margin-top:8px" role="group" aria-label="גודל הטקסט">${ZN.map((z,i)=>`<button id="z${i}" data-act="zoom" data-v="${i}" aria-pressed="${(S.z||0)===i}" style="font-size:${15+i*3}px">${z}</button>`).join('')}</div></div>${b?`<div class="list"><button class="li" id="mlinks" data-act="links">${ico('team')}<span class="f"><b>סיסמאות של העובדים</b><small>לראות, לשלוח או להחליף</small></span>${CH}</button><button class="li" id="mown" data-act="myLink">${ico('home')}<span class="f"><b>הסיסמה שלי</b><small>לראות או להחליף</small></span>${CH}</button></div>`:''}${canInst()?`<button class="alt" id="ins" data-act="install">להוסיף לטלפון כאפליקציה</button>`:''}<button class="alt" id="out" data-act="out">לצאת</button><p class="sub">כלי פנימי של הצוות, לא אפליקציה רשמית של החברה.</p>`,b?'אחראית, '+BRAND:BRAND)};
 const A={
   me:meSheet,
@@ -537,8 +545,11 @@ const A={
   shift(v){const[w,key]=v.split('|'),s=shifts(S.me,+w).find(s=>s.key===key);if(!s)return;const z=swOf(s),m=mates(s);
     sheet(`${dayWord(s.w,s.d)}, ${KN[s.k]}`,`<div><b>${m.length?'איתך במשמרת':'אין עוד עובדים במשמרת'}</b><div class="ppl" style="margin-top:8px">${s.pos.lead?`<div class="me"><span>אתה</span><small>${LEAD}</small></div>`:''}${m.map(c=>person(c,false)).join('')}</div></div>${s.a>now()?z?`<p>${z.st==='wait'?`${nm(z.to)} רוצה לקחת. מחכה לאישור של רות.`:'הצוות רואה שאתה מחפש מחליף.'}</p><button class="alt" id="cx" data-act="cancel" data-v="${z.id}">כבר לא צריך מחליף</button>`:`<button class="go" id="ofs" data-act="offer" data-v="${v}">לבקש מחליף</button>`:''}`,`${dm(s.w,s.d)}, ${hr(s.a,s.b)}`,tile(s.k))},
   cell(v){const D=draft();D.c[v]=D.c[v]===2?0:2;paint(v);askStat();save()},
-  dayoff(v){const D=draft(),off=K.every(k=>D.c[v+k]===2);K.forEach(k=>{D.c[v+k]=off?0:2;paint(v+k)});askStat();save()},
-  send(){const i=subj(),r=clone(draft()),clear=()=>{if(S.draft[i]&&same(S.draft[i],S.req[i]))delete S.draft[i];save()};
+  many(L){const D=draft(),all=L.every(v=>D.c[v]!==2);L.forEach(v=>{D.c[v]=all?2:0;paint(v)});askStat();save()},
+  dayoff(d){A.many(K.map(k=>d+k))},
+  allof(k){A.many(WD.map((_,d)=>d+k))},
+  lastw(){const D=draft(),o=S.old[subj()];WD.forEach((_,d)=>K.forEach(k=>{D.c[d+k]=o[d+k]===2?2:0;paint(d+k)}));askStat();save()},
+  send(ok){const i=subj(),r=clone(draft());if(ok!=='0'&&!openN(r.c))return sheet('לא סומנה אף משמרת',`<p>להגיש שאין אפשרות לעבוד השבוע?</p><button class="go" id="none" data-act="send" data-v="0">כן, להגיש</button><button class="alt" id="back" data-act="close">לחזור ולסמן</button>`);shut();const clear=()=>{if(S.draft[i]&&same(S.draft[i],S.req[i]))delete S.draft[i];save()};
     if(S.role==='b'){const n=nm(i);if(go('submitFor',{i,r},'הוגש בשביל '+n,{done:clear}))act(()=>S.tab.b='reqs','',true);return}
     go('submit',{r},'',{done(){clear();sheet('הבקשה נשלחה',`<div class="tick">${ico('yes')}</div><p class="ctr">רות רואה אותה עכשיו.<br>אפשר לשנות ולהגיש שוב כל עוד ההגשה פתוחה.</p><button class="go" id="cok" data-act="close">סגור</button>`)}})},
   copyWeek(){copy(weekText(),'הסידור הועתק. עכשיו מדביקים בוואטסאפ')},
@@ -597,7 +608,7 @@ const A={
   close:shut,
   set(v){const[key,i]=v.split('|');shut();go('set',{w:S.week,key,p:i===''?null:+i},'השיבוץ עודכן')}
 };
-function paint(v){const on=draft().c[v]!==2,e=$('c'+v);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.innerHTML=ico(on?'yes':'no')}
+function paint(v){const on=draft().c[v]!==2,e=$('c'+v);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.innerHTML=ico(on?'yes':v[1])}
 document.addEventListener('click',e=>{if(e.target===$('dlg'))return shut();const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b.dataset.v)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='note'){draft().note=t.value;askStat();save()}else if(t.id==='find'){find=t.value;$('tl').innerHTML=teamList()}else if(t.id.startsWith('p-')){S.pay[t.id[2]]=Math.max(0,+t.value||0);$('pline').textContent=payLine();shifts(S.me,0).forEach(s=>{const e=document.querySelector(`[data-pay="${s.key}"]`);if(e)e.textContent=S.pay.r?nis(shPay(s)):''});save()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.h){const key=t.dataset.h,a=+$('h0').value,b=+$('h1').value;if(b>a)go('hours',{w:S.week,key,h:[a,b]});A.pick(key)}else if(t.id==='opn')go('open',{v:t.checked},t.checked?'ההגשה פתוחה':'ההגשה נסגרה')});
